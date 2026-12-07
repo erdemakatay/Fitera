@@ -1,0 +1,258 @@
+# Fitera — Karar Kayıtları
+
+Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte tutar. Yeni karar bu dosyanın sonuna değil, ilgili bölüme şablonla eklenir. Bir karar değişirse eski hâli silinmez: "Güncelleme" notuyla üstü çizilir ve yeni hâli yazılır.
+
+## Şablon
+
+```
+### <Başlık>
+- Seçim: <ne seçildi>
+- Durum: Onaylı | Öneri — onay bekliyor | Açık
+- Tarih: GG.AA.YYYY
+- Alternatifler: <değerlendirilip seçilmeyenler>
+- Sebep: <neden>
+- Kod durumu: Henüz yok | KOD HİZALANDI (<doğrulama komutu> başarılı) | DENENMEDİ
+- Dokunulan dosyalar: <liste>
+```
+
+**Durum anlamları:** *Onaylı* kullanıcı tarafından kabul edildi. *Öneri* uygulanabilir ama ilgili ilk batch'in planında kullanıcıya yeniden onaylatılır. *Açık* karar verilmedi; ilgili iş bu karar alınmadan başlamaz (AGENTS §2.2).
+
+---
+
+## A. Üst ilkeler
+
+### Uygulama adı ve paket adı
+- Seçim: **Uygulama adı "Fitera", paket adı (applicationId) `com.fitera.app`.**
+- Durum: Onaylı (kullanıcı kararı)
+- Tarih: 07.12.2026
+- Alternatifler: "Fitea" / `com.fitea.app` (ilk ad; tasarım PDF'i bu adla hazırlandı)
+- Not: Tasarım PDF'inde (`Fitera-Ekranlar.pdf`) logo ("FİTEA") ve bazı metinler hâlâ eski adı taşıyor. Ekranlar uygulanırken ad **Fitera** olarak yazılır. Logo, yeni adla güncellenmiş tasarımdan alınır; o gelene kadar logo varlığı eklenmez (AGENTS §2.2, bkz. F/16).
+- Kod durumu: KOD HİZALANDI (`app/build.gradle.kts` → `namespace`/`applicationId = "com.fitera.app"`, `strings.xml` → `app_name = Fitera`, `settings.gradle.kts` → `rootProject.name = "Fitera"`; 07.12.2026 kontrol edildi)
+- Dokunulan dosyalar: `app/build.gradle.kts`, `app/src/main/res/values/strings.xml`, `settings.gradle.kts`
+
+### Minimum Değişiklik İlkesi (üst düzey kabul kriteri)
+- Seçim: **Mimari kararlar, backend ya da kütüphane değiştiğinde kodun MİNİMUM değişmesini sağlayacak şekilde alınır.** Dış değişimin etkisi tek bir sınırda tutulur.
+- Durum: Onaylı
+- Tarih: 07.12.2026
+- Sebep / somut uygulamalar:
+    - **Supabase istemcisi:** `SupabaseClient` yalnızca `di/SupabaseModule` içinde kurulur ve yalnızca `data/remote/*RemoteDataSource` sınıflarında kullanılır. `io.github.jan.supabase.*` importu `data/remote` ve `di` dışında **yasaktır**.
+    - **Şema:** DTO'lar `data/remote/dto` içinde izole tutulur, `@SerialName` ile snake_case kolonlara bağlanır. DTO → Entity → Model dönüşümü **ayrı mapper katmanında** (`data/mapper`) yapılır, repository'nin içine yazılmaz. Yeni kolonlar nullable-default ile eklenir, kırıcı değişiklikler mapper'da karşılanır.
+    - **Yerel veritabanı:** Room entity'leri UI'a verilmez. UI yalnızca `data/model` modellerini görür.
+    - **AI sağlayıcısı:** Mobil uygulama yalnızca Fitera Edge Function'larını bilir. Sağlayıcı değişirse mobil kod **hiç değişmez**.
+
+---
+
+## B. Sunum katmanı
+
+### Dependency Injection
+- Seçim: **Hilt**
+- Durum: Onaylı
+- Tarih: 07.12.2026
+- Alternatifler: Koin
+
+### Navigasyon
+- Seçim: **Compose Navigation, tip güvenli (`@Serializable`) rotalarla.** Ana yapı: `auth` grafiği (açılış, tanıtım, kayıt/giriş), `onboarding` grafiği (5 adımlı ilk kurulum), `main` grafiği (alt menü: Ana sayfa · Antrenman · AI Koç · Beslenme · Profil).
+- Durum: Öneri — onay bekliyor (Compose Navigation onaylı; tip güvenli rota tercihi öneri)
+- Tarih: 07.12.2026
+- Alternatifler: String rotalar. Argüman taşırken encode hatalarına açık olduğu için tercih edilmedi.
+
+### Sunum mimarisi — MVI ve tek seferlik olaylar
+- Seçim: **MVI (State + Intent + Effect). Tek seferlik olaylar (navigasyon, snackbar, launcher tetikleme) `Channel<Effect>` ile verilir ve Route'ta `LaunchedEffect` içinde tüketilir.** State içinde `navigateToX: Boolean` gibi bayraklar ve bunları sıfırlayan `XHandled` intent'leri **kullanılmaz**.
+- Durum: Onaylı (kullanıcı kararı)
+- Tarih: 07.12.2026
+- Alternatifler: "Effect yok; state bayrağı + `LaunchedEffect` + `XHandled` intent" yaklaşımı.
+- Sebep: Bayrak yaklaşımı her tek seferlik olay için ayrı bir `…Handled` intent'i ve sıfırlama kodu gerektirir. Channel, olayın konfigürasyon değişiminde tekrar tetiklenmesini önler ve ViewModel'i navigasyondan habersiz tutar.
+
+### MVI netleştirmeleri (Route/Screen, UiText, Fake, senkron)
+- Seçim:
+    - ~~Stateless gövde parametresinin adı **`uiState`** olur.~~ **Güncelleme (07.12.2026, kullanıcı kararı):** Parametre adı **`state`** olarak kalır (`state: <Screen>UiState`). ViewModel'deki `StateFlow` özelliği ve Route'taki yerel değişken `uiState` adını korur: `<Screen>Screen(state = uiState, ...)`.
+    - Gövde `state` + `onIntent` dışında yalnızca `modifier` ve `snackbarHostState` alabilir.
+    - Üç dosya kuralının yalnızca iki istisnası vardır (sheet/diyalog, durumsuz kap); tanımları `mvi-overview.md §4`'te.
+    - `UiText` tipi `util/UiText.kt`'de (bağımlılıksız), `asString` çözümlemesi `ui/components/UiTextExt.kt`'de.
+    - Intent alanları Android tipi taşımaz; `Uri` Route'ta `String`'e çevrilir.
+    - Route, Effect toplayan `LaunchedEffect(Unit)` içinde navigasyon lambdalarını `rememberUpdatedState` ile kullanır.
+    - Fake repository release'e çıkmaz; AI alanı döndüren Fake "değer yok" döner, sahte değer üretmez.
+    - Senkronu yalnızca `SyncWorker` yapar; ekrandaki tazeleme repository üzerinden işi kuyruğa atar ve bekler.
+- Durum: Onaylı (kullanıcı kararı)
+- Tarih: 07.12.2026
+- Alternatifler: Gövde parametresi için `uiState` (önce seçildi, aynı gün geri alındı); `asString`'in `util/` içinde kalması; ViewModel'den doğrudan senkron çağrısı.
+- Sebep: AGENTS.MD ile `docs/mvi/` arasındaki çelişkileri gidermek; `util/` paketini bağımlılıksız tutmak; tek senkron yolu ile çakışmayı önlemek.
+- Kod durumu: Henüz yok
+- Dokunulan dosyalar: `AGENTS.MD`, `docs/mvi/mvi-overview.md`, `docs/mvi/mvi-contracts.md`, `docs/mvi/mvi-viewmodel-rules.md`, `docs/design/color-system.md`, `docs/design/typography-system.md`
+
+### State yönetimi
+- Seçim: **`StateFlow` + `collectAsStateWithLifecycle()`**
+- Durum: Onaylı
+- Tarih: 07.12.2026
+- Alternatifler: LiveData
+
+### ViewModel enjeksiyonu
+- Seçim: **Hilt + `hiltViewModel()`**
+- Durum: Onaylı
+- Tarih: 07.12.2026
+- Not: androidx.hilt 1.3.0 ile `hiltViewModel()`, `androidx.hilt.lifecycle.viewmodel.compose` paketinden import edilir. Navigasyon kapsamlı ViewModel için `hilt-navigation-compose` bağımlılığı tutulur. **Sürüm ve paket yolu, bağımlılık eklenirken yeniden doğrulanır** (AGENTS §2.2).
+
+### Kullanıcı metinleri ve lokalizasyon
+- Seçim: **Tüm kullanıcı metinleri `strings.xml`'de (TR varsayılan, EN ikinci dil). ViewModel kullanıcıya gösterilecek metni `String` değil, `UiText` (`util/UiText.kt`) olarak üretir. Composable bunu `asString()` ile çözer.**
+- Durum: Onaylı (tasarımda Profil → Dil: TR/EN var)
+- Tarih: 07.12.2026
+- Alternatifler: Türkçe metinlerin doğrudan Kotlin kodunda tutulması. Tek dil için çalışır ama EN desteğiyle uyumsuz.
+- Not: Uygulama içi dil değiştirme API'si (per-app language) ilk lokalizasyon batch'inde doğrulanıp bu karara eklenecek. **Durum: Açık** (bkz. F/15).
+
+---
+
+## C. Backend ve veri
+
+### Backend platformu
+- Seçim: **Supabase** (Auth, Postgres + RLS, Storage, Edge Functions). Şema, politikalar ve fonksiyonlar `supabase/` klasöründe kod olarak tutulur ve Supabase CLI migration'larıyla uygulanır.
+- Durum: Onaylı
+- Tarih: 07.12.2026
+- Alternatifler: Ayrı bir REST API, Firebase
+- Kurallar: `docs/backend/supabase.md`
+
+### İstemci kütüphanesi
+- Seçim: **`supabase-kt`** (Auth, Postgrest, Storage, Functions modülleri) + Ktor OkHttp motoru + kotlinx.serialization. Realtime modülü şimdilik **eklenmez** (tasarımda canlı veri ihtiyacı yok).
+- Durum: Onaylı (modül listesi öneri)
+- Tarih: 07.12.2026
+- Alternatifler: Supabase REST'e Retrofit ile doğrudan erişim. Auth/Storage/Functions'ı elle yazmak gerekirdi.
+- Not: Sürümler BOM üzerinden eklenir. Hangi BOM sürümünün kullanılacağı ve Ktor motor bağımlılığı **eklenirken doğrulanır**.
+
+### Oturum yönetimi
+- Seçim: **Oturum saklama ve access token yenileme `supabase-kt` Auth modülüne bırakılır.** Uygulama, Auth'un oturum durum akışını bir `SessionRepository` ardında dinler. Oturum düşünce kök NavHost `auth` grafiğine döner ve backstack temizlenir.
+- Durum: Öneri — onay bekliyor
+- Tarih: 07.12.2026
+- Alternatifler: Elle yazılmış `SessionManager` + OkHttp `Authenticator` + DataStore'da token saklama. Supabase istemcisi bunu zaten yaptığı için **tercih edilmedi.**
+- Not: Oturumun şifreli saklanıp saklanmayacağı **açık karar** (bkz. F).
+
+### Kimlik doğrulama yöntemleri
+- Seçim: **E-posta + şifre ve Google ile giriş** (tasarım ekran 05). Şifre en az 8 karakter (tasarımdaki ipucu).
+- Durum: Onaylı (tasarımdan)
+- Tarih: 07.12.2026
+- Not: Google girişinin Android tarafındaki uygulaması (Credential Manager + ID token ile Supabase girişi) ilk auth batch'inde doğrulanıp eklenecek. Giriş, şifremi unuttum ve e-posta doğrulama ekranları tasarımda **yok** (bkz. F).
+
+### Kayıt ve rıza (KVKK)
+- Seçim: Kayıt ekranında **iki ayrı onay** var: (1) Kullanım koşulları + KVKK aydınlatma metni (zorunlu, "Kayıt ol" ancak bununla aktif olur), (2) sağlık verilerinin koçluk için işlenmesine açık rıza (ayrı). Rızalar sunucuda **metin sürümü ve zaman damgasıyla** saklanır.
+- Durum: Öneri — onay bekliyor
+- Tarih: 07.12.2026
+- Açık nokta: Açık rıza verilmezse uygulamanın ne yapacağı (yalnız yerel çalışma mı, kayıt engeli mi?) belirlenmeli (bkz. F).
+
+### Veri stratejisi — offline-first
+- Seçim: **Room, UI'ın tek okuma kaynağıdır.** Yazmalar önce Room'a yapılır ve "senkron bekliyor" olarak işaretlenir. WorkManager işçisi bekleyenleri Supabase'e gönderir (push), sunucudaki değişiklikleri çeker (pull). Repository UI'a `Flow` döner.
+- Durum: Onaylı (kullanıcı kararı; ayrıntılar öneri)
+- Tarih: 07.12.2026
+- Alternatifler: Yalnız online (supabase-kt'ye doğrudan erişim, sonra önbellek eklemek)
+- Sebep: Tasarımda Profil → "Bulut senkronizasyonu · Son eşitleme 2 dk önce" anahtarı var. Antrenman sırasında (spor salonu bodrum katı vb.) bağlantı kopabilir; set kaydı kaybolmamalı.
+- Öneri ayrıntıları (ilk senkron batch'inde onaylatılacak):
+    - Çakışma çözümü: **son yazan kazanır**, `updated_at` sunucuda atanır.
+    - Silme: senkronlanan tablolarda yumuşak silme (`deleted_at`).
+    - Senkron anahtarı kapalıyken veri yerelde kalır, işçi çalışmaz.
+    - Senkronlanmayacak veriler: referans tablolar (hareket kütüphanesi, besin tablosu) yalnızca **çekilir**, yazılmaz.
+
+### Katman derinliği
+- Seçim: `ViewModel → <X>Repository (interface) → <X>RepositoryImpl → LocalDataSource (Room DAO) + RemoteDataSource (Supabase)`. Dönüşümler `data/mapper` içinde yapılır: `Dto ↔ Entity ↔ Model`.
+- Durum: Onaylı
+- Tarih: 07.12.2026
+- Kural: Mapper katmanının ötesinde **+1 mimari katman (UseCase tier) eklenmez.** Repository-içi iş kuralı (ör. senkron sırası, rıza kontrolü) kabul edilir.
+- Neden interface: Offline-first'te test ve Fake implementasyon (`Fake<X>Repository`) gerekir. Şema hazır değilken ViewModel Fake ile geliştirilir (bkz. `mvi-overview.md §6`).
+
+### Tercih saklama
+- Seçim: **DataStore Preferences.** Tema, dil, ilk kurulum tamamlandı bilgisi ve senkron anahtarı burada tutulur. Tema ve dil aynı zamanda profil kaydına senkronlanır (cihaz değişince korunsun).
+- Durum: Öneri — onay bekliyor
+- Tarih: 07.12.2026
+- Not: Çıkış yapınca DataStore'un **tamamı silinmez**, yalnızca kullanıcıya bağlı anahtarlar silinir. Tema ve dil çıkıştan etkilenmez.
+
+### Merkezî hata yönetimi
+- Seçim: Ham `Throwable` data katmanında **`AppError`** tipine indirgenir (`Network`, `Unauthorized`, `NotFound`, `Conflict`, `Validation`, `Server`, `Unknown`). Supabase/Ktor istisnalarının çevrimi **yalnızca `data/remote`** içinde yapılır. ViewModel `AppError` + `ErrorContext` → `UiText` eşlemesini tek bir yerden (`util/ErrorMessages.kt`) alır. **Bu dosya metin içermez**, yalnızca `strings.xml` kaynak kimliklerine (`UiText.Resource`, bkz. `mvi-contracts.md`) eşler.
+- Durum: Onaylı
+- Tarih: 07.12.2026
+- Sebep: Hata metinleri her ViewModel'de elle yazılırsa tekrar eder ve dağılır. Fitera baştan bu yapıyla başlar.
+
+---
+
+## D. Özellik kararları
+
+### Tema
+- Seçim: **4 tema:** Onyx (varsayılan, koyu, şampanya vurgu), Grafit (koyu, soğuk mavi), Adaçayı (koyu, yeşil), Kum (açık). Tema ilk kurulumun 5. adımında seçilir, Profil → Tema'dan değiştirilir. **"Sistem temasını takip et" seçeneği yok** (tasarımda bulunmuyor). Seçim anında bütün ekranlara uygulanır.
+- Durum: Onaylı (tasarımdan)
+- Tarih: 07.12.2026
+- Token'lar: `docs/design/color-system.md`
+- Model: `AppTheme` enum'u **`data/model/AppTheme.kt`**'de yaşar. Tercih DataStore'da saklanıp profile senkronlandığı için data katmanı bu tipi bilir; `ui/theme` onu yalnızca kullanır (bağımlılık `ui → data/model` yönünde kalır, AGENTS §5).
+
+### Yemek fotoğrafı: kamera ve yükleme
+- Seçim: **Uygulama içi kamera (CameraX).** Tasarımda kadraj halkası, flaş, kamera çevirme ve galeri butonu olan özel bir ekran var. Galeri için sistem Photo Picker kullanılır. Yüklemeden önce fotoğrafın uzun kenarı **1024 px'e** küçültülür, JPEG olarak yeniden kodlanır (EXIF ve konum bilgisi düşer). Fotoğraf kullanıcıya özel private bucket'a yüklenir.
+- Durum: Öneri — onay bekliyor (1024 px, EXIF silme ve private saklama tasarımdaki analiz adımlarından alındı)
+- Tarih: 07.12.2026
+- Alternatifler: Sistem kamerası (`TakePicture`). Özel kadrajı ve ipucunu gösteremez.
+
+### Barkod
+- Seçim: Tarama için ML Kit barkod tarayıcı önerilir. **Barkoddan ürün besin değerinin hangi kaynaktan geleceği açık karar** (bkz. F/5).
+- Durum: Açık
+- Tarih: 07.12.2026
+- Alternatifler: Kaydedilmedi
+
+### AI geçidi
+- Seçim: **Bütün AI çağrıları Supabase Edge Function üzerinden yapılır.** Edge Function kullanıcıyı JWT ile doğrular, gereken bağlamı (profil, son 5 antrenman) **sunucuda** veritabanından toplar, sağlayıcıyı çağırır ve tiplenmiş JSON döner. Üç kullanım var: koç sohbeti, program üretme, yemek fotoğrafı tanıma.
+- Durum: Onaylı (geçit modeli). **Sağlayıcı: Açık.**
+- Tarih: 07.12.2026
+- Kurallar:
+    - Yemek tanımada AI yalnızca **yemeği ve tahmini gramajı** döndürür. Kalori ve makrolar **Fitera besin tablosundan** hesaplanır (tasarımdaki "Gramaj AI'dan, değerler Fitera besin tablosundan" ifadesi). Düşük güvenli tahminler "Emin değilim" olarak işaretlenir.
+    - Koç yanıtındaki antrenman kartı ("Programa kaydet") serbest metinden ayrıştırılmaz. Edge Function bunu yapılandırılmış alan olarak döndürür.
+    - Edge Function adları ve istek/yanıt şemaları ilk AI batch'inde tanımlanır (`supabase.md` kurallarıyla).
+
+### Hareket kütüphanesi ve animasyon
+- Seçim: 57 hareket, 14 kas grubu (tasarımdan). Hareket verisi Supabase'de **salt okunur referans tablo** olarak tutulur ve cihaza çekilir. Çöp adam pozu/animasyonu Compose Canvas ile çizilir. Tempo ayarı (0,5× / 1× / 1,5×) animasyon süresini değiştirir.
+- Durum: Öneri — onay bekliyor
+- Tarih: 07.12.2026
+- Not: Tasarımdaki atıf "poz kaynağı free-exercise-db (kamu malı)". Lisans ve poz verisinin biçimi kullanmadan önce **doğrulanmalı** (bkz. F).
+
+### Yağ oranı hesabı
+- Seçim: Mezura yöntemi **US Navy formülüyle istemcide** saf bir fonksiyonla hesaplanır (kadınlarda kalça ölçüsü de kullanılır). Ölçümler ve sonuç kaydedilir. "Akıllı tartı" ve "Kaliper" sekmeleri tasarımda var ama içerikleri yok (bkz. F/17).
+- Durum: Öneri — onay bekliyor
+- Tarih: 07.12.2026
+- Alternatifler: Kaydedilmedi
+
+### Health Connect
+- Seçim: Adım ve uyku verisi Health Connect'ten okunur (Ana sayfa kartları). Hangi veri tiplerinin okunacağı ve kilo yazılıp yazılmayacağı **açık karar** (bkz. F/8).
+- Durum: Açık
+- Tarih: 07.12.2026
+
+---
+
+## E. Derleme
+
+### Supabase anahtarlarının yapılandırılması
+- Seçim: `SUPABASE_URL` ve `SUPABASE_PUBLISHABLE_KEY` değerleri `local.properties`'ten okunur ve `BuildConfig`'e yazılır. Debug ve release için ayrı Supabase projesi kullanılıp kullanılmayacağı **açık karar** (bkz. F/11).
+- Durum: Onaylı (yöntem)
+- Tarih: 07.12.2026
+- Alternatifler: Kaydedilmedi
+
+### Tarih/saat API'si
+- Seçim: `java.time` kullanılır. minSdk 26'nın altındaysa core library desugaring açılır.
+- Durum: Öneri — onay bekliyor
+- Tarih: 07.12.2026
+- Alternatifler: `SimpleDateFormat` / `Calendar`
+- Sebep: Desugaring kapalıyken minSdk 26 altında `java.time` kullanılamaz; her mapper `SimpleDateFormat` ile yazılmak zorunda kalır. Bu, hata ve kod tekrarı üretir.
+
+---
+
+## F. Açık kararlar (iş başlamadan cevaplanmalı)
+
+| # | Konu | Neyi bloklar |
+|---|---|---|
+| 1 | AI sağlayıcısı ve model | AI geçidi Edge Function'ları |
+| 2 | İlk kurulumun 1., 3. ve 4. adımları (tasarımda yok) | Onboarding, profil şeması |
+| 3 | Giriş yap / şifremi unuttum / e-posta doğrulama ekranları | Auth akışı |
+| 4 | Sağlık verisi için açık rıza verilmezse davranış | Kayıt, senkron |
+| 5 | Barkod → besin verisi kaynağı | Barkod sekmesi |
+| 6 | Fitera besin tablosunun veri kaynağı ve lisansı | Beslenme, yemek tanıma |
+| 7 | free-exercise-db lisansı ve poz veri biçimi | Hareket detayı |
+| 8 | Health Connect veri tipleri (okuma/yazma) | Ana sayfa kartları, izinler |
+| 9 | minSdk / targetSdk | Desugaring, Health Connect, kamera |
+| 10 | Oturumun şifreli saklanması gerekli mi? | Oturum yönetimi |
+| 11 | Debug/release için ayrı Supabase projesi | Derleme yapılandırması |
+| 12 | Yazı tipleri (ad, lisans) | Tipografi (bkz. `typography-system.md`) |
+| 13 | Grafit ve Adaçayı temalarının yüzey/metin renkleri (tasarımda yalnızca renk örnekleri var) ve Kum temasının anlamsal renkleri (modül, makro, mercan) | Tema token'ları (`color-system.md`) |
+| 14 | Su takibinin veri kaynağı (elle giriş mi?) | Ana sayfa "Su" kartı |
+| 15 | Uygulama içi dil değiştirme API'si (per-app language) | Profil → Dil, lokalizasyon |
+| 16 | Yeni adla ("Fitera") güncellenmiş logo ve tasarım kaynağı | Açılış ekranı, logo varlıkları |
+| 17 | "Akıllı tartı" ve "Kaliper" sekmelerinin içeriği (tasarımda yok) | Yağ oranı ekranı |
