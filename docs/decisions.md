@@ -50,6 +50,16 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 - Tarih: 07.12.2026
 - Alternatifler: Koin
 
+### Hilt kurulumu: sürümler ve annotation işleyici
+- Seçim: **Hilt 2.59.2 (`hilt-android`, `hilt-compiler`, Gradle eklentisi `com.google.dagger.hilt.android`), annotation işleyici olarak KSP 2.3.15 (kapt değil), `androidx.hilt:hilt-lifecycle-viewmodel-compose` 1.4.0.** Uygulama sınıfı `FiteraApplication` (`@HiltAndroidApp`), `MainActivity` `@AndroidEntryPoint`.
+- Durum: Onaylı (kullanıcı kararı)
+- Tarih: 08.12.2026
+- Alternatifler: Hilt 2.60.x/2.61 — Kotlin stdlib 2.3.21 çeker, AGP 9.2.1 ise Kotlin 2.2.10 ile gelir; Kotlin'i 2.3'e yükseltmek ayrı bir karar olduğu için ertelendi. kapt — KSP'den yavaş, AGP 9 yerleşik Kotlin ile ek yapılandırma ister.
+- Sebep: Hilt Gradle eklentisi 2.59'dan itibaren AGP 9 destekler (2.59.1: AGP 9 Jetifier düzeltmesi). KSP 2.3.1 AGP 9 yerleşik Kotlin desteğini getirdi, 2.3.10 AGP 9'da R sınıfı çözümleme hatasını düzeltti. 2.59.2'nin Kotlin stdlib bağımlılığı 2.2.20'dir. Sürümler Maven Central / Google Maven metadata'sından ve Dagger/KSP GitHub sürüm notlarından doğrulandı.
+- Not: `hilt-navigation-compose` bu batch'e eklenmedi (navigation-compose'u da çeker); Navigasyon batch'inde eklenir.
+- Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug` başarılı)
+- Dokunulan dosyalar: `gradle/libs.versions.toml`, `build.gradle.kts`, `app/build.gradle.kts`, `app/src/main/java/com/fitera/app/FiteraApplication.kt`, `app/src/main/AndroidManifest.xml`, `app/src/main/java/com/fitera/app/MainActivity.kt`
+
 ### Navigasyon
 - Seçim: **Compose Navigation, tip güvenli (`@Serializable`) rotalarla.** Ana yapı: `auth` grafiği (açılış, tanıtım, kayıt/giriş), `onboarding` grafiği (5 adımlı ilk kurulum), `main` grafiği (alt menü: Ana sayfa · Antrenman · AI Koç · Beslenme · Profil).
 - Durum: Öneri — onay bekliyor (Compose Navigation onaylı; tip güvenli rota tercihi öneri)
@@ -90,7 +100,7 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 - Seçim: **Hilt + `hiltViewModel()`**
 - Durum: Onaylı
 - Tarih: 07.12.2026
-- Not: androidx.hilt 1.3.0 ile `hiltViewModel()`, `androidx.hilt.lifecycle.viewmodel.compose` paketinden import edilir. Navigasyon kapsamlı ViewModel için `hilt-navigation-compose` bağımlılığı tutulur. **Sürüm ve paket yolu, bağımlılık eklenirken yeniden doğrulanır** (AGENTS §2.2).
+- Not: ~~androidx.hilt 1.3.0 ile~~ **Güncelleme (08.12.2026):** androidx.hilt **1.4.0** ile (paket yolu aar içinden doğrulandı) `hiltViewModel()`, `androidx.hilt.lifecycle.viewmodel.compose` paketinden import edilir. Navigasyon kapsamlı ViewModel için `hilt-navigation-compose` bağımlılığı tutulur. **Sürüm ve paket yolu, bağımlılık eklenirken yeniden doğrulanır** (AGENTS §2.2).
 
 ### Kullanıcı metinleri ve lokalizasyon
 - Seçim: **Tüm kullanıcı metinleri `strings.xml`'de (TR varsayılan, EN ikinci dil). ViewModel kullanıcıya gösterilecek metni `String` değil, `UiText` (`util/UiText.kt`) olarak üretir. Composable bunu `asString()` ile çözer.**
@@ -232,6 +242,16 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 - Tarih: 07.12.2026
 - Alternatifler: `SimpleDateFormat` / `Calendar`
 - Sebep: Desugaring kapalıyken minSdk 26 altında `java.time` kullanılamaz; her mapper `SimpleDateFormat` ile yazılmak zorunda kalır. Bu, hata ve kod tekrarı üretir.
+
+### Unit test altyapısı
+- Seçim: **JUnit 4 (4.13.2) + `kotlinx-coroutines-test`, sürümü `kotlinx-coroutines-bom` 1.9.0 üzerinden (`testImplementation(platform(...))`). `Dispatchers.Main`, `com.fitera.app.testing.MainDispatcherRule` (JUnit 4 `TestWatcher`, varsayılan `StandardTestDispatcher`) ile değiştirilir. Effect'ler Turbine olmadan, `runTest` içinde `effect.first()` / `backgroundScope` ile toplanır. Test yardımcıları ve Fake'ler `src/test` altında tutulur.**
+- Durum: Onaylı (kullanıcı kararı)
+- Tarih: 08.12.2026
+- Alternatifler: Turbine 1.2.1 — coroutines 1.10.2 çeker, test classpath'ini uygulamanın 1.9.0'ından ayırır; şimdilik eklenmedi. JUnit 5 — şablon JUnit 4 ile geldi, Android unit testlerinde ek eklenti ister. `testFixtures` — Fake'ler yalnızca unit testte gerekli olduğu sürece gereksiz; instrumented testte gerekirse yeniden değerlendirilir.
+- Sebep: Uygulamada çözülen `kotlinx-coroutines-core` 1.9.0'dır (`:app:dependencies`); BOM, test kütüphanesini core ile aynı sürümde tutar ve core ileride yükselirse test de birlikte yükselir. Sürümler Maven Central metadata'sından doğrulandı.
+- Not: Şablondan gelen `ExampleUnitTest.kt` henüz silinmedi (5 dosya limiti); ayrı bir batch'te kaldırılır.
+- Kod durumu: KOD HİZALANDI (`./gradlew :app:testDebugUnitTest` başarılı, `MainDispatcherRuleTest` geçti)
+- Dokunulan dosyalar: `gradle/libs.versions.toml`, `app/build.gradle.kts`, `app/src/test/java/com/fitera/app/testing/MainDispatcherRule.kt`, `app/src/test/java/com/fitera/app/testing/MainDispatcherRuleTest.kt`
 
 ---
 
