@@ -1,34 +1,64 @@
 package com.fitera.app.ui.theme
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Set of Material typography styles to start with
-val Typography = Typography(
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.5.sp
-    )
-    /* Other default text styles to override
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
-    )
-    */
+// Değerler: docs/design/typography-system.md §2–§4 (ölçümler ±2 sp tahmini, F/12).
+
+val FiteraSans: FontFamily = FontFamily.Default      // TODO(F/12): Inter doğrulanırsa res/font'tan
+val FiteraDisplay: FontFamily = FontFamily.Default   // TODO(F/12): marka display fontu
+
+private fun sans(weight: FontWeight, size: Int, line: Int, tracking: Double = 0.0) = TextStyle(
+    fontFamily = FiteraSans, fontWeight = weight,
+    fontSize = size.sp, lineHeight = line.sp, letterSpacing = tracking.sp,
 )
+
+val FiteraTypography = Typography(
+    displayLarge   = sans(FontWeight.Light, 64, 68, -1.0),
+    displayMedium  = sans(FontWeight.Light, 52, 56, -0.75),
+    displaySmall   = sans(FontWeight.Light, 40, 44, -0.5),
+    headlineLarge  = sans(FontWeight.Light, 34, 40, -0.5),
+    headlineMedium = sans(FontWeight.Light, 30, 36, -0.25),
+    headlineSmall  = sans(FontWeight.Light, 26, 32, -0.25),
+    titleLarge     = sans(FontWeight.Medium, 20, 26),
+    titleMedium    = sans(FontWeight.Medium, 16, 22),
+    titleSmall     = sans(FontWeight.Medium, 14, 20),
+    bodyLarge      = sans(FontWeight.Normal, 16, 24),
+    bodyMedium     = sans(FontWeight.Normal, 14, 20),
+    bodySmall      = sans(FontWeight.Normal, 12, 16),
+    labelLarge     = sans(FontWeight.SemiBold, 15, 20),
+    labelMedium    = sans(FontWeight.Medium, 12, 16, 0.1),
+    labelSmall     = sans(FontWeight.Medium, 11, 14, 1.5),
+)
+
+// ── Marka (display) stilleri — Material 3'te karşılığı yok ──
+@Immutable
+data class FiteraExtendedTypography(
+    val brandHero: TextStyle,
+    val brandHeadline: TextStyle,
+    val brandButton: TextStyle,
+)
+
+private fun display(size: Int, line: Int) = TextStyle(
+    fontFamily = FiteraDisplay, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic,
+    fontSize = size.sp, lineHeight = line.sp,
+)
+
+val FiteraBrandTypography = FiteraExtendedTypography(
+    brandHero = display(30, 34),
+    brandHeadline = display(24, 26),
+    brandButton = display(15, 20),
+)
+
+val LocalFiteraTypography = staticCompositionLocalOf { FiteraBrandTypography }
+
+val MaterialTheme.fiteraType: FiteraExtendedTypography
+    @Composable get() = LocalFiteraTypography.current

@@ -1,58 +1,108 @@
 package com.fitera.app.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import com.fitera.app.data.model.AppTheme
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+// Eşleme: docs/design/color-system.md §4 ve §6.
+
+/** Bir temanın ham rolleri. ColorScheme ve genişletilmiş renkler buradan üretilir. */
+private data class Palette(
+    val background: Color, val navBar: Color, val card: Color, val divider: Color,
+    val raised: Color, val outline: Color, val textPrimary: Color, val textSecondary: Color,
+    val textTertiary: Color, val accent: Color, val accentContainer: Color,
+    val fabStart: Color, val fabEnd: Color,
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+private val OnyxPalette = Palette(OnyxBackground, OnyxNavBar, OnyxCard, OnyxDivider, OnyxRaised, OnyxOutline,
+    OnyxTextPrimary, OnyxTextSecondary, OnyxTextTertiary, OnyxAccent, OnyxAccentContainer, OnyxFabStart, OnyxFabEnd)
+private val GrafitPalette = Palette(GrafitBackground, GrafitNavBar, GrafitCard, GrafitDivider, GrafitRaised, GrafitOutline,
+    GrafitTextPrimary, GrafitTextSecondary, GrafitTextTertiary, GrafitAccent, GrafitAccentContainer, GrafitAccent, GrafitAccent)
+private val AdacayiPalette = Palette(AdacayiBackground, AdacayiNavBar, AdacayiCard, AdacayiDivider, AdacayiRaised, AdacayiOutline,
+    AdacayiTextPrimary, AdacayiTextSecondary, AdacayiTextTertiary, AdacayiAccent, AdacayiAccentContainer, AdacayiAccent, AdacayiAccent)
+private val KumPalette = Palette(KumBackground, KumNavBar, KumCard, KumDivider, KumRaised, KumOutline,
+    KumTextPrimary, KumTextSecondary, KumTextTertiary, KumAccent, KumAccentContainer, KumAccent, KumAccent)
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+private fun Palette.toColorScheme(dark: Boolean): ColorScheme {
+    val base = if (dark) darkColorScheme() else lightColorScheme()
+    return base.copy(
+        primary = accent, onPrimary = if (dark) background else Color.White,
+        primaryContainer = accentContainer, onPrimaryContainer = accent,
+        secondary = textPrimary, onSecondary = background,
+        secondaryContainer = outline, onSecondaryContainer = textPrimary,
+        tertiary = ActiveCoral, onTertiary = background,
+        background = background, onBackground = textPrimary,
+        surface = background, onSurface = textPrimary,
+        surfaceVariant = raised, onSurfaceVariant = textSecondary,
+        surfaceContainerLowest = background, surfaceContainerLow = navBar,
+        surfaceContainer = card, surfaceContainerHigh = divider, surfaceContainerHighest = raised,
+        outline = outline, outlineVariant = divider,
+        inverseSurface = textPrimary, inverseOnSurface = background, inversePrimary = accent,
+        error = if (dark) DarkError else LightError, onError = if (dark) DarkOnError else LightOnError,
+    )
+}
+
+// ── Genişletilmiş renkler (M3 dışı) ──
+@Immutable
+data class FiteraExtendedColors(
+    val textTertiary: Color,
+    val fabGradientStart: Color, val fabGradientEnd: Color,
+    val activity: Color, val activeCoral: Color, val streakContainer: Color,
+    val nutrition: Color, val success: Color, val sleep: Color, val water: Color,
+    val macroProtein: Color, val macroProteinBar: Color,
+    val macroCarb: Color, val macroCarbBar: Color,
+    val macroFat: Color, val macroFatBar: Color,
+    val muscleHighlight: Color,
 )
+
+private fun Palette.toExtended() = FiteraExtendedColors(
+    textTertiary = textTertiary, fabGradientStart = fabStart, fabGradientEnd = fabEnd,
+    // TODO(F/13): Kum için anlamsal renkler tasarımda yok; geçici olarak koyu değerler.
+    activity = Activity, activeCoral = ActiveCoral, streakContainer = StreakContainer,
+    nutrition = Nutrition, success = Success, sleep = Sleep, water = Water,
+    macroProtein = MacroProtein, macroProteinBar = MacroProteinBar,
+    macroCarb = MacroCarb, macroCarbBar = MacroCarbBar,
+    macroFat = MacroFat, macroFatBar = MacroFatBar,
+    muscleHighlight = MuscleHighlight,
+)
+
+private fun AppTheme.palette() = when (this) {
+    AppTheme.ONYX -> OnyxPalette
+    AppTheme.GRAFIT -> GrafitPalette
+    AppTheme.ADACAYI -> AdacayiPalette
+    AppTheme.KUM -> KumPalette
+}
+
+val LocalFiteraColors = staticCompositionLocalOf { OnyxPalette.toExtended() }
 
 @Composable
 fun FiteraTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
+    appTheme: AppTheme = AppTheme.Default,
+    content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    val palette = appTheme.palette()
+    val colorScheme = remember(appTheme) { palette.toColorScheme(appTheme.isDark) }
+    val extendedColors = remember(appTheme) { palette.toExtended() }
+    CompositionLocalProvider(
+        LocalFiteraColors provides extendedColors,
+        LocalFiteraTypography provides FiteraBrandTypography,
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = FiteraTypography,
+            content = content,
+        )
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
 }
+
+/** Kısa erişim: `MaterialTheme.fitera.activity` gibi. */
+val MaterialTheme.fitera: FiteraExtendedColors
+    @Composable get() = LocalFiteraColors.current

@@ -26,7 +26,7 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 - Durum: Onaylı (kullanıcı kararı)
 - Tarih: 07.12.2026
 - Alternatifler: "Fitea" / `com.fitea.app` (ilk ad; tasarım PDF'i bu adla hazırlandı)
-- Not: Tasarım PDF'inde (`Fitera-Ekranlar.pdf`) logo ("FİTEA") ve bazı metinler hâlâ eski adı taşıyor. Ekranlar uygulanırken ad **Fitera** olarak yazılır. Logo, yeni adla güncellenmiş tasarımdan alınır; o gelene kadar logo varlığı eklenmez (AGENTS §2.2, bkz. F/16).
+- Not: ~~Tasarım PDF'inde (`Fitera-Ekranlar.pdf`) logo ("FİTEA") ve bazı metinler hâlâ eski adı taşıyor.~~ **Güncelleme (09.12.2026):** PDF yeni adla güncellendi; açılış ekranı (ekran 1) ve sayfa başlıkları "FİTERA" logosunu taşıyor. Ekranlar uygulanırken ad **Fitera** olarak yazılır. Logo PDF'te yalnızca raster görüntü olarak var; uygulamaya eklenecek vektör/SVG varlık gelene kadar logo varlığı eklenmez (AGENTS §2.2, bkz. F/16).
 - Kod durumu: KOD HİZALANDI (`app/build.gradle.kts` → `namespace`/`applicationId = "com.fitera.app"`, `strings.xml` → `app_name = Fitera`, `settings.gradle.kts` → `rootProject.name = "Fitera"`; 07.12.2026 kontrol edildi)
 - Dokunulan dosyalar: `app/build.gradle.kts`, `app/src/main/res/values/strings.xml`, `settings.gradle.kts`
 
@@ -62,9 +62,19 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 
 ### Navigasyon
 - Seçim: **Compose Navigation, tip güvenli (`@Serializable`) rotalarla.** Ana yapı: `auth` grafiği (açılış, tanıtım, kayıt/giriş), `onboarding` grafiği (5 adımlı ilk kurulum), `main` grafiği (alt menü: Ana sayfa · Antrenman · AI Koç · Beslenme · Profil).
-- Durum: Öneri — onay bekliyor (Compose Navigation onaylı; tip güvenli rota tercihi öneri)
+- Durum: ~~Öneri — onay bekliyor~~ Onaylı (kullanıcı, 09.12.2026: "NavHost ve tip güvenli rotalar" batch'ini uygulama talebiyle)
 - Tarih: 07.12.2026
 - Alternatifler: String rotalar. Argüman taşırken encode hatalarına açık olduğu için tercih edilmedi.
+- ~~Geçici durum (09.12.2026, kullanıcı onayıyla): NavHost kurulana kadar `MainActivity` doğrudan `ThemeRoute`'u (ilk kurulum · tema seçimi) gösterir.~~ **Güncelleme (09.12.2026):** Geçici giriş noktası kaldırıldı; `MainActivity` yalnızca `setContent { FiteraApp() }` çağırır, ekranlar `ui/navigation/AppNavHost` üzerinden açılır.
+- Uygulama (09.12.2026):
+    - Bağımlılıklar: `androidx.navigation:navigation-compose` **2.10.2** (Google Maven'daki en yeni kararlı; Kotlin stdlib 2.1.20 ve lifecycle 2.11.0 ister, projeyle uyumlu), Kotlin serialization Gradle eklentisi `org.jetbrains.kotlin.plugin.serialization` **2.2.10** (Kotlin sürümüyle aynı `version.ref = "kotlin"`; Maven Central'da doğrulandı). `kotlinx-serialization-core` 1.7.3 navigation üzerinden geçişli gelir; `-json` eklenmedi (rotalar için gerekmez).
+    - Rotalar `ui/navigation/AppDestinations.kt`'de `@Serializable` nesnelerdir; ekran composable'ı `<Screen>Route` adını taşıdığı için rota nesneleri `<Screen>Destination` / `<Feature>Graph` adını alır.
+    - Grafikler yalnızca ekranı yazılmış olanlarla kurulur, **yer tutucu ekran yazılmaz**. Şu an: `OnboardingGraph` → `ThemeDestination`. `auth` ve `main` grafikleri ekranları yazıldıkça eklenir. Başlangıç hedefi şimdilik `OnboardingGraph`; ileride oturum durumu + "ilk kurulum tamamlandı" bayrağıyla seçilir.
+    - Navigasyon lambdaları yalnızca `AppNavHost`'ta bağlanır; Route'lar `NavController` görmez. Hedefi henüz olmayan geçişler (`ThemeEffect.NavigateToMain`) `AppNavHost`'ta `TODO(Navigasyon)` ile işaretlidir. "Bu temayla başla"nın ilk kurulumu tamamlandı olarak işaretlemesi onboarding akışıyla birlikte eklenir.
+    - Kök composable `ui/main/FiteraApp.kt`: `MainViewModel`'den temayı okur, sistem çubuğu stilini `LocalActivity` üzerinden ayarlar, `FiteraTheme { AppNavHost() }` çizer. `MainActivity` yalnızca `enableEdgeToEdge()` + `setContent { FiteraApp() }` içerir.
+- **Güncelleme (09.12.2026, kullanıcı kararı):** Tema seçim ekranı kaldırıldı (bkz. D → "Tema seçim ekranı"). NavHost en az bir hedef olmadan kurulamadığı için `ui/navigation/AppNavHost.kt` ve `AppDestinations.kt` de kaldırıldı; `FiteraApp` şimdilik yalnızca tema zeminini çizer (`TODO(Navigasyon)`). Bağımlılıklar, eklenti ve yukarıdaki rota/graf kuralları **geçerlidir**; NavHost ilk ekranla (splash, `auth` grafiği) yeniden eklenir. Uygulama ekranlar PDF sırasıyla yazılarak ilerler. **Ek güncelleme (09.12.2026):** `FiteraApp` ve `MainViewModel` de geri alındı; `MainActivity` şimdilik yalnızca `FiteraTheme { Surface(...) }` çizer.
+- Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı, 09.12.2026 — NavHost kaldırıldıktan sonra)
+- Dokunulan dosyalar: `gradle/libs.versions.toml`, `build.gradle.kts`, `app/build.gradle.kts`, ~~`ui/navigation/AppDestinations.kt`~~, ~~`ui/navigation/AppNavHost.kt`~~, `ui/main/FiteraApp.kt`, `MainActivity.kt`
 
 ### Sunum mimarisi — MVI ve tek seferlik olaylar
 - Seçim: **MVI (State + Intent + Effect). Tek seferlik olaylar (navigasyon, snackbar, launcher tetikleme) `Channel<Effect>` ile verilir ve Route'ta `LaunchedEffect` içinde tüketilir.** State içinde `navigateToX: Boolean` gibi bayraklar ve bunları sıfırlayan `XHandled` intent'leri **kullanılmaz**.
@@ -87,8 +97,18 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 - Tarih: 07.12.2026
 - Alternatifler: Gövde parametresi için `uiState` (önce seçildi, aynı gün geri alındı); `asString`'in `util/` içinde kalması; ViewModel'den doğrudan senkron çağrısı.
 - Sebep: AGENTS.MD ile `docs/mvi/` arasındaki çelişkileri gidermek; `util/` paketini bağımlılıksız tutmak; tek senkron yolu ile çakışmayı önlemek.
-- Kod durumu: Henüz yok
+- Kod durumu: ~~KOD HİZALANDI — `UiText` (`util/UiText.kt`) ve `asString` (`ui/components/UiTextExt.kt`) ayrımı uygulandı (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı, 09.12.2026).~~ Henüz yok — **Güncelleme (09.12.2026, kullanıcı kararı):** kod geri alındı; proje splash'ten başlayarak ekran sırasıyla yeniden yazılacak. Kurallar geçerlidir, ilgili dosyalar ilk ihtiyaç duyan ekranla eklenir.
 - Dokunulan dosyalar: `AGENTS.MD`, `docs/mvi/mvi-overview.md`, `docs/mvi/mvi-contracts.md`, `docs/mvi/mvi-viewmodel-rules.md`, `docs/design/color-system.md`, `docs/design/typography-system.md`
+
+### MVI çekirdek altyapısı
+- Seçim: **Ortak bir `MviViewModel`/`BaseViewModel` temel sınıfı YOK; her ekran kendi ViewModel'ini `mvi-viewmodel-rules.md §2` iskeletiyle yazar.** Ekrandan bağımsız çekirdek: `util/UiText.kt`, `ui/components/UiTextExt.kt`, `util/AppError.kt` (+ `Throwable.toAppError()`). `androidx.lifecycle:lifecycle-runtime-compose` ve `lifecycle-viewmodel-compose` **2.11.0** açık bağımlılık olarak eklendi (önceden yalnızca `hilt-lifecycle-viewmodel-compose` üzerinden dolaylı geliyordu); sürüm `lifecycleRuntimeKtx` ile ortak tutulur.
+- Durum: Onaylı (kullanıcı kararı)
+- Tarih: 09.12.2026
+- Alternatifler: Generic `MviViewModel<S, I, E>` temel sınıfı — tekrarı azaltır ama her ekranı tek bir kalıba kilitler ve dokümandaki iskeletten sapar; kullanıcı istemedi. Lifecycle Compose kütüphanelerini dolaylı bırakmak — kodda doğrudan kullanılan API'nin sürümü başka bir kütüphaneye bağlı kalırdı. 2.12.0-alpha07 — alpha olduğu için seçilmedi.
+- Sebep: `collectAsStateWithLifecycle()` ve `viewModelScope` her ekranda doğrudan kullanılır. Sürümler Google Maven metadata'sından ve `:app:dependencies` çıktısından (2.11.0'a çözülüyor) doğrulandı.
+- Not: `util/ErrorMessages.kt` (`AppError` + `ErrorContext` → `UiText`) hata metinleri belirlenene kadar eklenmedi; ilk sunucu ekranıyla gelir. `AppError.Validation` şimdilik alan bilgisi taşımaz, ilk form ekranında gerekirse genişletilir.
+- Kod durumu: ~~KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı, `AppErrorTest` 2/2 geçti)~~ **Güncelleme (09.12.2026, kullanıcı kararı):** `UiText`, `UiTextExt`, `AppError` ve testi geri alındı; ilk ihtiyaç duyan ekranla yeniden eklenir. Lifecycle Compose bağımlılıkları (2.11.0) **yerinde** (KOD HİZALANDI).
+- Dokunulan dosyalar: `gradle/libs.versions.toml`, `app/build.gradle.kts`, ~~`app/src/main/java/com/fitera/app/util/UiText.kt`~~, `app/src/main/java/com/fitera/app/ui/components/UiTextExt.kt`, `app/src/main/java/com/fitera/app/util/AppError.kt`, `app/src/test/java/com/fitera/app/util/AppErrorTest.kt`
 
 ### State yönetimi
 - Seçim: **`StateFlow` + `collectAsStateWithLifecycle()`**
@@ -100,7 +120,16 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 - Seçim: **Hilt + `hiltViewModel()`**
 - Durum: Onaylı
 - Tarih: 07.12.2026
-- Not: ~~androidx.hilt 1.3.0 ile~~ **Güncelleme (08.12.2026):** androidx.hilt **1.4.0** ile (paket yolu aar içinden doğrulandı) `hiltViewModel()`, `androidx.hilt.lifecycle.viewmodel.compose` paketinden import edilir. Navigasyon kapsamlı ViewModel için `hilt-navigation-compose` bağımlılığı tutulur. **Sürüm ve paket yolu, bağımlılık eklenirken yeniden doğrulanır** (AGENTS §2.2).
+- Not: ~~androidx.hilt 1.3.0 ile~~ **Güncelleme (08.12.2026):** androidx.hilt **1.4.0** ile (paket yolu aar içinden doğrulandı) `hiltViewModel()`, `androidx.hilt.lifecycle.viewmodel.compose` paketinden import edilir. ~~Navigasyon kapsamlı ViewModel için `hilt-navigation-compose` bağımlılığı tutulur.~~ **Güncelleme (09.12.2026):** `hilt-navigation-compose` **eklenmedi**: `hiltViewModel()` (`hilt-lifecycle-viewmodel-compose` 1.4.0) varsayılan olarak `LocalViewModelStoreOwner`'ı kullanır; NavHost içinde bu, hedefin `NavBackStackEntry`'sidir, yani ViewModel zaten hedef kapsamındadır. Graf kapsamlı paylaşılan ViewModel gerekirse `hiltViewModel(viewModelStoreOwner = navController.getBackStackEntry(<Graph>))` kullanılır. **Sürüm ve paket yolu, bağımlılık eklenirken yeniden doğrulanır** (AGENTS §2.2).
+
+### Uygulama düzeyi tema durumu (MainViewModel) ve ayarlar repository'si
+- Seçim: **Tema `SettingsRepository` (`data/settings/`) → `SettingsRepositoryImpl` → `PreferencesDataSource` zinciriyle okunur/yazılır; `AppTheme` ↔ saklanan değer dönüşümü `data/mapper/AppThemeMapper.kt`'dedir ve enum adından bağımsız sabit anahtarlar kullanır (`onyx`, `grafit`, `adacayi`, `kum`; bilinmeyen değer → varsayılan tema).** `MainActivity`'nin teması `ui/main/MainViewModel`'in `MainUiState(appTheme, isThemeLoaded)` state'inden gelir; tema ilk kez okunana kadar içerik çizilmez (yanlış temanın bir an görünmemesi için).
+- Durum: Onaylı (kullanıcı, 09.12.2026: tema referans ekranı batch'lerini uygulama onayıyla)
+- Tarih: 09.12.2026
+- Bilinçli sapma: `ui/main/` için `MainContract.kt` yalnızca `MainUiState` içerir; **Intent ve Effect tanımlanmaz, `onIntent` yoktur.** Activity düzeyinde kullanıcı aksiyonu ya da tek seferlik olay bulunmuyor; boş `sealed interface` ve boş `when` yalnızca tören kodu olurdu. Uygulama düzeyi ilk aksiyon/olay (ör. oturum düşünce `auth`'a dönme) geldiğinde üçlü tamamlanır. Ayrıca bir Route/Screen çifti yoktur: tüketici ~~`MainActivity`~~ kök composable `ui/main/FiteraApp.kt`'dir (Güncelleme 09.12.2026, bkz. Navigasyon).
+- Alternatifler: Boş `MainIntent`/`MainEffect` ile tam üçlü (kural lafzına uyar, işlevi yok). Temayı `MainActivity`'de doğrudan DataStore'dan okumak (UI'ın `data.local`'a erişmesi yasak, AGENTS §5). Enum adını saklamak (yeniden adlandırma kayıtlı tercihi bozar).
+- Kod durumu: ~~KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı; `AppThemeMapperTest` 3/3, `MainViewModelTest` 3/3)~~ Henüz yok — **Güncelleme (09.12.2026, kullanıcı kararı):** kod ve testleri geri alındı. Karar, tema tercihinin saklanması gereken ilk ekranda (tema seçimi / uygulama açılışı) yeniden uygulanır. Şu an `MainActivity` `FiteraTheme`'i varsayılan temayla (Onyx) çizer.
+- Dokunulan dosyalar: `data/settings/SettingsRepository.kt`, `data/settings/SettingsRepositoryImpl.kt`, `data/mapper/AppThemeMapper.kt`, `di/SettingsModule.kt`, `ui/main/MainContract.kt`, `ui/main/MainViewModel.kt`, `src/test/.../data/mapper/AppThemeMapperTest.kt`, `src/test/.../data/settings/FakeSettingsRepository.kt`, `src/test/.../ui/main/MainViewModelTest.kt`
 
 ### Kullanıcı metinleri ve lokalizasyon
 - Seçim: **Tüm kullanıcı metinleri `strings.xml`'de (TR varsayılan, EN ikinci dil). ViewModel kullanıcıya gösterilecek metni `String` değil, `UiText` (`util/UiText.kt`) olarak üretir. Composable bunu `asString()` ile çözer.**
@@ -167,9 +196,12 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 
 ### Tercih saklama
 - Seçim: **DataStore Preferences.** Tema, dil, ilk kurulum tamamlandı bilgisi ve senkron anahtarı burada tutulur. Tema ve dil aynı zamanda profil kaydına senkronlanır (cihaz değişince korunsun).
-- Durum: Öneri — onay bekliyor
+- Durum: ~~Öneri — onay bekliyor~~ Onaylı (kullanıcı, 09.12.2026: tema referans ekranı batch'lerini uygulama onayıyla)
 - Tarih: 07.12.2026
 - Not: Çıkış yapınca DataStore'un **tamamı silinmez**, yalnızca kullanıcıya bağlı anahtarlar silinir. Tema ve dil çıkıştan etkilenmez.
+- Uygulama (09.12.2026): `androidx.datastore:datastore-preferences` **1.3.0** (Google Maven'daki en yeni kararlı sürüm). Tek `DataStore<Preferences>` örneği `di/DataStoreModule` içinde `PreferenceDataStoreFactory.create` ile (`fitera_preferences` dosyası) `@Singleton` olarak sağlanır. Erişim yalnızca `data/local/preferences/PreferencesDataSource` üzerinden; ham `String` taşır, modele dönüşüm `data/mapper`'da. Okuma sırasında `IOException` boş tercih sayılır. İlk anahtar: `app_theme` (`AppTheme` enum adı). Profil senkronu, profil şeması gelince eklenir.
+- Kod durumu: ~~KOD HİZALANDI (`./gradlew :app:assembleDebug` başarılı; DataStore API adları derlemeyle doğrulandı)~~ **Güncelleme (09.12.2026, kullanıcı kararı):** `DataStoreModule` ve `PreferencesDataSource` geri alındı. ~~`datastore-preferences` 1.3.0 bağımlılığı şimdilik yerinde.~~ Bağımlılık da kaldırıldı (kullanıcı kararı, 09.12.2026). Karar (DataStore Preferences) geçerlidir; ilk ihtiyaç duyan ekranda (büyük ihtimalle "ilk kurulum tamamlandı" bayrağı veya tema seçimi) sürüm yeniden doğrulanarak eklenir.
+- Dokunulan dosyalar: `gradle/libs.versions.toml`, `app/build.gradle.kts`, ~~`app/src/main/java/com/fitera/app/di/DataStoreModule.kt`~~, ~~`app/src/main/java/com/fitera/app/data/local/preferences/PreferencesDataSource.kt`~~
 
 ### Merkezî hata yönetimi
 - Seçim: Ham `Throwable` data katmanında **`AppError`** tipine indirgenir (`Network`, `Unauthorized`, `NotFound`, `Conflict`, `Validation`, `Server`, `Unknown`). Supabase/Ktor istisnalarının çevrimi **yalnızca `data/remote`** içinde yapılır. ViewModel `AppError` + `ErrorContext` → `UiText` eşlemesini tek bir yerden (`util/ErrorMessages.kt`) alır. **Bu dosya metin içermez**, yalnızca `strings.xml` kaynak kimliklerine (`UiText.Resource`, bkz. `mvi-contracts.md`) eşler.
@@ -187,6 +219,19 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 - Tarih: 07.12.2026
 - Token'lar: `docs/design/color-system.md`
 - Model: `AppTheme` enum'u **`data/model/AppTheme.kt`**'de yaşar. Tercih DataStore'da saklanıp profile senkronlandığı için data katmanı bu tipi bilir; `ui/theme` onu yalnızca kullanır (bağımlılık `ui → data/model` yönünde kalır, AGENTS §5).
+- Not (09.12.2026): Şablondan gelen dinamik renk (Material You) ve `isSystemInDarkTheme()` kaldırıldı; tema yalnızca `AppTheme`'den gelir. `ColorScheme` ve genişletilmiş renkler `remember(appTheme)` ile önbelleğe alınır. Yazı tipleri F/12 kapanana kadar `FontFamily.Default`.
+- Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug` başarılı, 09.12.2026)
+- Dokunulan dosyalar: `app/src/main/java/com/fitera/app/data/model/AppTheme.kt`, `app/src/main/java/com/fitera/app/ui/theme/Color.kt`, `app/src/main/java/com/fitera/app/ui/theme/Theme.kt`, `app/src/main/java/com/fitera/app/ui/theme/Type.kt`
+
+### Tema seçim ekranı (ilk kurulum 5. adım) — MVI referans ekranı
+- **Güncelleme (09.12.2026, kullanıcı kararı): EKRAN KODU KALDIRILDI.** Kullanıcı, ekranların PDF sırasıyla (splash'ten başlayarak) yazılmasını ve tema ekranının ilk kurulumda sırası gelince yeniden yazılmasını istedi. Silinenler: `ui/onboarding/theme/` (Contract, ViewModel, Screen), `ThemeViewModelTest`, `strings.xml`'deki tema metinleri. Tema altyapısı (`ui/theme`, `AppTheme`, `SettingsRepository`, DataStore, `MainViewModel`, `FiteraApp`) **kalır**. Aşağıdaki davranış kararları ekran yeniden yazılırken geçerlidir.
+- Seçim: **Karta dokununca tema hemen kaydedilir ve bütün uygulamaya uygulanır** (ekran 24'te ekranın tamamı seçilen temaya geçiyor). "Bu temayla başla" yalnızca ileri gider (`ThemeEffect.NavigateToMain`). Seçili tema state'e yalnızca repository akışından yazılır (iyimser güncelleme yok); kayıt başarısız olursa seçim değişmez. Renk örnekleri, temanın kendi şeması `FiteraTheme(appTheme = theme)` ile sarılarak okunur (ham renk sabiti kullanılmaz). Ölçüler ekran 7 ve 24'ten okundu (telefon iç genişliği 594 px ≈ 393 dp).
+- Durum: Onaylı (kullanıcı, 09.12.2026: batch'leri uygulama onayıyla; seçim davranışı önerilen yöntem)
+- Tarih: 09.12.2026
+- Alternatifler: Seçimi yalnızca ekrana uygulayıp "Bu temayla başla"da kaydetmek — ekran 24 ve "Seçim anında bütün ekranlara uygulanır" kararıyla çelişir.
+- Açık noktalar: (1) Kayıt hatası kullanıcıya gösterilmiyor; hata metinleri belirlenince `ShowMessage` effect'i eklenir (`TODO(ErrorMessages)`). (2) Geri butonunun erişilebilirlik metni "Geri" tasarımda yok; kullanıcı onayı bekliyor. (3) EN metinler (`values-en/strings.xml`) kullanıcı onayı bekliyor; o zamana kadar uygulama her dilde TR gösterir. (4) Büyük harf etiket dönüşümü ekranda özel yardımcıyla yapılıyor; ikinci kullanımda ortak `SectionLabel` bileşenine taşınır.
+- Kod durumu: ~~KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı; `ThemeViewModelTest` 7/7)~~ Henüz yok (09.12.2026'da kaldırıldı)
+- Dokunulan dosyalar: `ui/onboarding/theme/ThemeContract.kt`, `ui/onboarding/theme/ThemeViewModel.kt`, `ui/onboarding/theme/ThemeScreen.kt`, `res/values/strings.xml`, `src/test/.../ui/onboarding/theme/ThemeViewModelTest.kt`, `MainActivity.kt`, `docs/mvi/mvi-overview.md`
 
 ### Yemek fotoğrafı: kamera ve yükleme
 - Seçim: **Uygulama içi kamera (CameraX).** Tasarımda kadraj halkası, flaş, kamera çevirme ve galeri butonu olan özel bir ekran var. Galeri için sistem Photo Picker kullanılır. Yüklemeden önce fotoğrafın uzun kenarı **1024 px'e** küçültülür, JPEG olarak yeniden kodlanır (EXIF ve konum bilgisi düşer). Fotoğraf kullanıcıya özel private bucket'a yüklenir.
@@ -249,7 +294,7 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 - Tarih: 08.12.2026
 - Alternatifler: Turbine 1.2.1 — coroutines 1.10.2 çeker, test classpath'ini uygulamanın 1.9.0'ından ayırır; şimdilik eklenmedi. JUnit 5 — şablon JUnit 4 ile geldi, Android unit testlerinde ek eklenti ister. `testFixtures` — Fake'ler yalnızca unit testte gerekli olduğu sürece gereksiz; instrumented testte gerekirse yeniden değerlendirilir.
 - Sebep: Uygulamada çözülen `kotlinx-coroutines-core` 1.9.0'dır (`:app:dependencies`); BOM, test kütüphanesini core ile aynı sürümde tutar ve core ileride yükselirse test de birlikte yükselir. Sürümler Maven Central metadata'sından doğrulandı.
-- Not: Şablondan gelen `ExampleUnitTest.kt` henüz silinmedi (5 dosya limiti); ayrı bir batch'te kaldırılır.
+- Not: ~~Şablondan gelen `ExampleUnitTest.kt` henüz silinmedi (5 dosya limiti); ayrı bir batch'te kaldırılır.~~ **Güncelleme (09.12.2026):** `ExampleUnitTest.kt` ve `ExampleInstrumentedTest.kt` silindi.
 - Kod durumu: KOD HİZALANDI (`./gradlew :app:testDebugUnitTest` başarılı, `MainDispatcherRuleTest` geçti)
 - Dokunulan dosyalar: `gradle/libs.versions.toml`, `app/build.gradle.kts`, `app/src/test/java/com/fitera/app/testing/MainDispatcherRule.kt`, `app/src/test/java/com/fitera/app/testing/MainDispatcherRuleTest.kt`
 
@@ -274,5 +319,5 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 | 13 | Grafit ve Adaçayı temalarının yüzey/metin renkleri (tasarımda yalnızca renk örnekleri var) ve Kum temasının anlamsal renkleri (modül, makro, mercan) | Tema token'ları (`color-system.md`) |
 | 14 | Su takibinin veri kaynağı (elle giriş mi?) | Ana sayfa "Su" kartı |
 | 15 | Uygulama içi dil değiştirme API'si (per-app language) | Profil → Dil, lokalizasyon |
-| 16 | Yeni adla ("Fitera") güncellenmiş logo ve tasarım kaynağı | Açılış ekranı, logo varlıkları |
+| 16 | ~~Yeni adla güncellenmiş tasarım~~ (PDF güncellendi, 09.12.2026). Kalan: "Fitera" logosunun vektör/SVG varlığı | Açılış ekranı, logo varlıkları |
 | 17 | "Akıllı tartı" ve "Kaliper" sekmelerinin içeriği (tasarımda yok) | Yağ oranı ekranı |

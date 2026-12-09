@@ -3,7 +3,7 @@
 > Fitera'da MVI (Model–View–Intent) mimarisinin **tek doğruluk kaynağıdır**. Yeni bir ekran MVI ile yazılırken buradaki prensipler, veri akışı ve katman sorumlulukları **zorunludur**.
 > Sözleşme kuralları: [mvi-contracts.md](mvi-contracts.md) · ViewModel ve UI bağlama: [mvi-viewmodel-rules.md](mvi-viewmodel-rules.md) · Karar geçmişi: [../decisions.md](../decisions.md)
 >
-> **Referans implementasyon:** Henüz kod yok. Bu kurallarla yazılan ilk ekran (planlanan: `ui/auth/register/`) referans olur ve buraya işlenir. O zamana kadar bu üç dokümandaki örnekler referanstır.
+> **Referans implementasyon:** Henüz kod yok (09.12.2026'da yazılan altyapı ve tema ekranı geri alındı; ekranlar PDF sırasıyla, splash'ten başlayarak yazılır). Bu kurallarla yazılan ilk ekran referans olur ve buraya işlenir. O zamana kadar bu üç dokümandaki örnekler referanstır.
 
 ---
 
