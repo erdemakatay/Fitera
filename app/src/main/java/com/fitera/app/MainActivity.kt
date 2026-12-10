@@ -4,9 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Surface
-import androidx.compose.ui.Modifier
+import com.fitera.app.ui.navigation.AppNavHost
 import com.fitera.app.ui.theme.FiteraTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -16,8 +14,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            // Tema şimdilik varsayılan (Onyx); tercih saklama gelince MainViewModel'den okunur.
             FiteraTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {}
+                AppNavHost()
             }
         }
     }

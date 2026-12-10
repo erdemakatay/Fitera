@@ -3,7 +3,7 @@
 > Fitera'da MVI (Model–View–Intent) mimarisinin **tek doğruluk kaynağıdır**. Yeni bir ekran MVI ile yazılırken buradaki prensipler, veri akışı ve katman sorumlulukları **zorunludur**.
 > Sözleşme kuralları: [mvi-contracts.md](mvi-contracts.md) · ViewModel ve UI bağlama: [mvi-viewmodel-rules.md](mvi-viewmodel-rules.md) · Karar geçmişi: [../decisions.md](../decisions.md)
 >
-> **Referans implementasyon:** Henüz kod yok (09.12.2026'da yazılan altyapı ve tema ekranı geri alındı; ekranlar PDF sırasıyla, splash'ten başlayarak yazılır). Bu kurallarla yazılan ilk ekran referans olur ve buraya işlenir. O zamana kadar bu üç dokümandaki örnekler referanstır.
+> **Referans implementasyon:** Açılış ekranı `ui/auth/splash/` (`SplashContract.kt`, `SplashViewModel.kt`, `SplashScreen.kt`, test: `SplashViewModelTest.kt`) ve kök navigasyon `ui/navigation/AppNavHost.kt` (10.12.2026). Repository, `UiText` ve hata akışı içermediği için bu kısımlarda bu üç dokümandaki örnekler referans olmaya devam eder; bunları ilk kullanan ekran buraya eklenir.
 
 ---
 
@@ -113,4 +113,4 @@ Supabase tablosu ya da Edge Function henüz migration olarak yoksa (AGENTS §2.2
 - Şema migration'ı onaylanıp uygulandığında **yalnızca** `<X>RepositoryImpl` yazılır ve `di/<X>Module.kt`'deki `@Binds` hedefi değiştirilir. ViewModel ve Contract **değişmez**.
 - **Fake release'e çıkmaz.** `@Binds` hedefi hâlâ Fake olan bir özellik release derlemesine dahil edilmez; Fake'in kalıcı yeri ViewModel testleridir.
 - **AI alanı döndüren Fake sahte değer üretmez** (AGENTS §2.2): kalori, gramaj, koç yanıtı gibi alanlar için sabit/rastgele değer değil, "değer yok" durumu (`null` / boş liste) döner; UI bunu açıkça gösterir.
-- `@Preview` Fake kullanmaz, sabit `<Screen>UiState(...)` ile render eder (AGENTS §4.5).
+- Ekran dosyalarına `@Preview` yazılmaz (AGENTS §4.5); ekranlar emülatörde/cihazda kontrol edilir.

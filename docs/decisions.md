@@ -73,8 +73,18 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
     - Navigasyon lambdaları yalnızca `AppNavHost`'ta bağlanır; Route'lar `NavController` görmez. Hedefi henüz olmayan geçişler (`ThemeEffect.NavigateToMain`) `AppNavHost`'ta `TODO(Navigasyon)` ile işaretlidir. "Bu temayla başla"nın ilk kurulumu tamamlandı olarak işaretlemesi onboarding akışıyla birlikte eklenir.
     - Kök composable `ui/main/FiteraApp.kt`: `MainViewModel`'den temayı okur, sistem çubuğu stilini `LocalActivity` üzerinden ayarlar, `FiteraTheme { AppNavHost() }` çizer. `MainActivity` yalnızca `enableEdgeToEdge()` + `setContent { FiteraApp() }` içerir.
 - **Güncelleme (09.12.2026, kullanıcı kararı):** Tema seçim ekranı kaldırıldı (bkz. D → "Tema seçim ekranı"). NavHost en az bir hedef olmadan kurulamadığı için `ui/navigation/AppNavHost.kt` ve `AppDestinations.kt` de kaldırıldı; `FiteraApp` şimdilik yalnızca tema zeminini çizer (`TODO(Navigasyon)`). Bağımlılıklar, eklenti ve yukarıdaki rota/graf kuralları **geçerlidir**; NavHost ilk ekranla (splash, `auth` grafiği) yeniden eklenir. Uygulama ekranlar PDF sırasıyla yazılarak ilerler. **Ek güncelleme (09.12.2026):** `FiteraApp` ve `MainViewModel` de geri alındı; `MainActivity` şimdilik yalnızca `FiteraTheme { Surface(...) }` çizer.
-- Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı, 09.12.2026 — NavHost kaldırıldıktan sonra)
-- Dokunulan dosyalar: `gradle/libs.versions.toml`, `build.gradle.kts`, `app/build.gradle.kts`, ~~`ui/navigation/AppDestinations.kt`~~, ~~`ui/navigation/AppNavHost.kt`~~, `ui/main/FiteraApp.kt`, `MainActivity.kt`
+- **Güncelleme (10.12.2026, kullanıcı onayı: açılış ekranı Batch 2):** NavHost ilk ekranla geri eklendi. `ui/navigation/AppDestinations.kt` → `AuthGraph`, `SplashDestination`; `ui/navigation/AppNavHost.kt` → başlangıç hedefi `AuthGraph`, onun içinde `SplashDestination` → `SplashRoute`. Tanıtım ekranına geçiş (`onNavigateToIntro`) hedef ekran yazılana kadar `TODO(Navigasyon)`. `MainActivity` şimdilik doğrudan `FiteraTheme { AppNavHost() }` çizer (varsayılan tema Onyx); `FiteraApp`/`MainViewModel` tema tercihi saklanmaya başlayınca eklenir.
+- Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı, 10.12.2026; emülatörde açılış ekranının açıldığı görüldü)
+- Dokunulan dosyalar: `gradle/libs.versions.toml`, `build.gradle.kts`, `app/build.gradle.kts`, `ui/navigation/AppDestinations.kt`, `ui/navigation/AppNavHost.kt`, ~~`ui/main/FiteraApp.kt`~~, `MainActivity.kt`
+
+### Ekran önizlemeleri
+- Seçim: **Ekran dosyalarına (`<Screen>Screen.kt`) `@Preview` yazılmaz.** Ekranlar emülatörde/cihazda kontrol edilir; koyu/açık tema sorunları için en az Onyx ve Kum ile bakılır. Stateless gövde Hilt ve ViewModel olmadan çizilebilir kalır (test için).
+- Durum: Onaylı (kullanıcı kararı, 10.12.2026: "bunları sil")
+- Tarih: 10.12.2026
+- Alternatifler: Her ekranda en az Onyx ve Kum `@Preview`'u (önceki kural: AGENTS §4.5, mvi-viewmodel-rules §6, color-system §8). Kullanıcı ekran kodunda tema önizlemesi istemedi.
+- Kapsam: Kural ekran dosyaları içindir. Ortak bileşenlerdeki önizleme (`ui/components/FiteraLogo.kt`) bu kararla kaldırılmadı.
+- Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı, 10.12.2026)
+- Dokunulan dosyalar: `ui/auth/splash/SplashScreen.kt`, `AGENTS.MD`, `docs/mvi/mvi-overview.md`, `docs/mvi/mvi-viewmodel-rules.md`, `docs/mvi/mvi-contracts.md`, `docs/design/color-system.md`
 
 ### Sunum mimarisi — MVI ve tek seferlik olaylar
 - Seçim: **MVI (State + Intent + Effect). Tek seferlik olaylar (navigasyon, snackbar, launcher tetikleme) `Channel<Effect>` ile verilir ve Route'ta `LaunchedEffect` içinde tüketilir.** State içinde `navigateToX: Boolean` gibi bayraklar ve bunları sıfırlayan `XHandled` intent'leri **kullanılmaz**.
@@ -223,6 +233,27 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 - Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug` başarılı, 09.12.2026)
 - Dokunulan dosyalar: `app/src/main/java/com/fitera/app/data/model/AppTheme.kt`, `app/src/main/java/com/fitera/app/ui/theme/Color.kt`, `app/src/main/java/com/fitera/app/ui/theme/Theme.kt`, `app/src/main/java/com/fitera/app/ui/theme/Type.kt`
 
+### Arayüz fontu
+- Seçim: **Inter 4.1** (rsms/inter, SIL Open Font License 1.1). Resmi sürüm paketinden (`Inter-4.1.zip`, GitHub releases, 16.11.2024) dört sabit kalınlık dosyası eklendi: `inter_light.ttf`, `inter_regular.ttf`, `inter_medium.ttf`, `inter_semibold.ttf` (her biri ≈ 410 KB). `FiteraSans` bu dört kalınlığı tanımlar; slotların kullandığı ağırlıklar bunlardır (typography-system.md §3). Lisans metni `assets/licenses/inter_OFL.txt`.
+- Durum: Onaylı (kullanıcı, 10.12.2026: "yap deneyelim")
+- Tarih: 10.12.2026
+- Alternatifler: `FontFamily.Default` (Roboto) — açılış ekranında sıradan göründü, kullanıcı daha premium görünüm istedi. Tek değişken font dosyası (`InterVariable.ttf`) — kalınlık ekseni minSdk 24'te ayarlanamaz. İndirilebilir Google Fonts — ilk açılışta ağ ve gecikme ister.
+- Sebep: typography-system.md tasarımdaki arayüz metnini zaten Inter'e benzer buluyordu. OFL gömmeye ve ticari kullanıma izin verir. Türkçe karakterler emülatörde doğru çizildi.
+- Not: Toplam ≈ 1,6 MB. Kullanılmayan glifler (Kiril, Yunan vb.) alt kümeleme ile atılabilir; ayrı iş olarak bırakıldı.
+- Açılış ekranı ayarı: Slogan `bodyMedium.copy(Regular, 12/16 sp, harf aralığı 0,2)`, açıklama `bodyMedium.copy(15/24 sp, harf aralığı 0,1)`, en fazla 320 dp genişlik; renkleri `onSurface` %88 / %68 opaklık (`onSurfaceVariant` bu boyda fazla sönük kaldı; slogan Light + %72 ile de silik bulundu, kullanıcı geri bildirimi 10.12.2026). Değerler referans görselle emülatörde karşılaştırılarak seçildi.
+- Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı; emülatörde görsel kontrol, 10.12.2026)
+- Dokunulan dosyalar: `res/font/inter_light.ttf`, `res/font/inter_regular.ttf`, `res/font/inter_medium.ttf`, `res/font/inter_semibold.ttf`, `assets/licenses/inter_OFL.txt`, `ui/theme/Type.kt`, `ui/auth/splash/SplashScreen.kt`, `docs/design/typography-system.md`
+
+### Marka display fontu
+- Seçim: **Archivo Expanded Black Italic** (Omnibus-Type, SIL Open Font License 1.1). Google Fonts deposundaki değişken `Archivo-Italic[wdth,wght].ttf` dosyasından fontTools ile `wdth=125`, `wght=900` sabit kesimi çıkarıldı ve `res/font/archivo_expanded_black_italic.ttf` olarak eklendi (yaklaşık 134 KB). `FiteraDisplay` yalnızca bu kesimi tanımlar; marka stilleri (`brandHero`, `brandHeadline`, `brandButton`) zaten Black + Italic. Font uygulamaya gömülür (indirilebilir Google Fonts servisi kullanılmaz). Lisans metni `assets/licenses/archivo_OFL.txt`'de dosyayla birlikte dağıtılır.
+- Durum: Onaylı (kullanıcı, 10.12.2026: "uygula")
+- Tarih: 10.12.2026
+- Alternatifler: Ücretli spor/geniş italik fontlar (lisans maliyeti, gömme izni ayrıca alınmalı). Değişken fontu `FontVariation` ile kullanmak; ayar eksenleri API 26+ ister (minSdk 24) ve tek kesim yeterli.
+- Sebep: Tasarımdaki tanıtım başlığıyla ("HER YERDE, DİLEDİĞİN AN / SPOR KEYFİ") yan yana çizimde harf biçimleri ve genişlik neredeyse aynı. Türkçe karakterlerin hepsi (İ, Ş, Ğ, Ü, Ö, Ç, ı, Â) dosyada kontrol edildi. Lisans gömmeye ve ticari kullanıma izin veriyor. Tasarımın gerçek font adı bilinmediği için bu bir benzer font seçimidir; tasarım kaynağı farklı bir font gösterirse yalnızca `res/font` ve `Type.kt` değişir.
+- Kapsam dışı: Arayüz (sans) fontu hâlâ `FontFamily.Default` (F/12'nin kalan kısmı). Logo font değildir, vektör çizimdir (bkz. F/16).
+- Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı; emülatörde Türkçe karakterlerle ("DİLEDİĞİN", "KEYFİ") doğru çizildiği görüldü, 10.12.2026)
+- Dokunulan dosyalar: `app/src/main/res/font/archivo_expanded_black_italic.ttf`, `app/src/main/assets/licenses/archivo_OFL.txt`, `app/src/main/java/com/fitera/app/ui/theme/Type.kt`, `docs/design/typography-system.md`
+
 ### Tema seçim ekranı (ilk kurulum 5. adım) — MVI referans ekranı
 - **Güncelleme (09.12.2026, kullanıcı kararı): EKRAN KODU KALDIRILDI.** Kullanıcı, ekranların PDF sırasıyla (splash'ten başlayarak) yazılmasını ve tema ekranının ilk kurulumda sırası gelince yeniden yazılmasını istedi. Silinenler: `ui/onboarding/theme/` (Contract, ViewModel, Screen), `ThemeViewModelTest`, `strings.xml`'deki tema metinleri. Tema altyapısı (`ui/theme`, `AppTheme`, `SettingsRepository`, DataStore, `MainViewModel`, `FiteraApp`) **kalır**. Aşağıdaki davranış kararları ekran yeniden yazılırken geçerlidir.
 - Seçim: **Karta dokununca tema hemen kaydedilir ve bütün uygulamaya uygulanır** (ekran 24'te ekranın tamamı seçilen temaya geçiyor). "Bu temayla başla" yalnızca ileri gider (`ThemeEffect.NavigateToMain`). Seçili tema state'e yalnızca repository akışından yazılır (iyimser güncelleme yok); kayıt başarısız olursa seçim değişmez. Renk örnekleri, temanın kendi şeması `FiteraTheme(appTheme = theme)` ile sarılarak okunur (ham renk sabiti kullanılmaz). Ölçüler ekran 7 ve 24'ten okundu (telefon iç genişliği 594 px ≈ 393 dp).
@@ -232,6 +263,26 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 - Açık noktalar: (1) Kayıt hatası kullanıcıya gösterilmiyor; hata metinleri belirlenince `ShowMessage` effect'i eklenir (`TODO(ErrorMessages)`). (2) Geri butonunun erişilebilirlik metni "Geri" tasarımda yok; kullanıcı onayı bekliyor. (3) EN metinler (`values-en/strings.xml`) kullanıcı onayı bekliyor; o zamana kadar uygulama her dilde TR gösterir. (4) Büyük harf etiket dönüşümü ekranda özel yardımcıyla yapılıyor; ikinci kullanımda ortak `SectionLabel` bileşenine taşınır.
 - Kod durumu: ~~KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı; `ThemeViewModelTest` 7/7)~~ Henüz yok (09.12.2026'da kaldırıldı)
 - Dokunulan dosyalar: `ui/onboarding/theme/ThemeContract.kt`, `ui/onboarding/theme/ThemeViewModel.kt`, `ui/onboarding/theme/ThemeScreen.kt`, `res/values/strings.xml`, `src/test/.../ui/onboarding/theme/ThemeViewModelTest.kt`, `MainActivity.kt`, `docs/mvi/mvi-overview.md`
+
+### Açılış ekranı (ekran 1) — MVI referans ekranı
+- Seçim: **`ui/auth/splash/` altında MVI üçlüsü (`SplashContract`, `SplashViewModel`, `SplashScreen`). Ekranın tamamı dokunulabilir; dokunma `SplashIntent.ScreenTapped` → `SplashEffect.NavigateToIntro` olur. Halkalar ve şampanya yay Compose Canvas ile **sabit** çizilir (animasyon yok). Logo, vektör varlık gelene kadar `brandHero` stilinde "FİTERA" metni olarak çizilir (`TODO(F/16)`). Alttaki 2'li gösterge, açılışın tanıtım akışının 1. adımı olduğunu gösterir (`SplashUiState.pageCount = 2`, `currentPage = 0`). Metinler `strings.xml`'de yalnızca TR; büyük harfli metinler (başlık, "DEVAM ETMEK İÇİN DOKUN") kaynakta büyük harfle tutulur.**
+- Durum: Onaylı (kullanıcı, 10.12.2026: logo için 1-a, yay sabit, dokununca intro, sistem splash ayrı karar, EN metin şimdilik yok)
+- Tarih: 10.12.2026
+- Alternatifler: Logo alanını boş bırakmak (1-b). Yayı yükleme göstergesi gibi canlandırıp otomatik geçmek; tasarımda davranış tanımlı olmadığı için ertelendi.
+- Ölçü kaynağı: Halka çapları (dış 284 dp, iç 208 dp), yay (saat 12'den başlayıp 95°, 2 dp), logo boyutu (`brandHero.copy(40 sp / 44 sp)`) ve gösterge (24×2 dp, 4 dp aralık) kullanıcının verdiği ekran 1 referans görselinden ölçüldü (telefon iç genişliği ≈ 393 dp kabul edildi); `docs/design/` dosyalarında karşılığı yok, tasarım kaynağıyla doğrulanmalı.
+- Açık noktalar: (1) Kullanıcı marka yazılarının görseldeki fontla **birebir** aynı olmasını istedi; font adı/dosyası bekleniyor (F/12). Ekran fontu yalnızca `MaterialTheme.fiteraType` üzerinden okur, font gelince yalnızca `ui/theme/Type.kt` değişir. **Güncelleme (10.12.2026):** Display fontu Archivo olarak eklendi (bkz. "Marka display fontu"). (2) Görseldeki logo özel çizim (kesikli harfler); birebir görünüm yalnızca SVG ile sağlanır (F/16). **Güncelleme (10.12.2026):** Logo vektör olarak çizildi; metin yerine `FiteraLogo` kullanılıyor (bkz. "Vektör logo"). (3) Android 12+ sistem splash'i (SplashScreen API) ayrı karar (F/18).
+- Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı; `SplashViewModelTest` 3/3; emülatörde görsel kontrol yapıldı, 10.12.2026)
+- Dokunulan dosyalar: `ui/auth/splash/SplashContract.kt`, `ui/auth/splash/SplashViewModel.kt`, `ui/auth/splash/SplashScreen.kt`, `res/values/strings.xml`, `src/test/.../ui/auth/splash/SplashViewModelTest.kt`, `ui/navigation/AppDestinations.kt`, `ui/navigation/AppNavHost.kt`, `MainActivity.kt`, `docs/mvi/mvi-overview.md`
+
+### Vektör logo
+- Seçim: **"FİTERA" logosu, ekran 1 referans görselinden harf harf yeniden çizilmiş vektördür.** Kaynak çizim `docs/design/fitera_logo.svg` (viewport 490,4 × 134). Uygulamada `ui/components/FiteraLogo.kt` aynı yol verisini `ImageVector` olarak kurar: harfler `colorScheme.onSurface`, İ'nin noktası `colorScheme.primary` ile çizilir (4 temada da tema rengi). Açılış ekranında genişlik 140 dp (görselden ölçüldü), yükseklik orandan gelir. `splash_logo` metni ekran okuyucu açıklaması olarak kalır. Logo ile slogan arası `Spacer` 12 dp → 20 dp (metin satırının alt boşluğu kalktığı için; görseldeki harf-slogan aralığı ≈ 25 dp).
+- Durum: Onaylı (kullanıcı, 10.12.2026: "aynısını yap", "uygula")
+- Tarih: 10.12.2026
+- Alternatifler: Logoyu display fontuyla yazmak; harflerdeki kesikler ve özel biçimler fontta yok, kullanıcı reddetti. Tek renkli `res/drawable` vektörü; tint tek renk verdiği için nokta vurgu renginde olamaz.
+- Sebep: Logo PDF'te yalnızca raster var. Çizim, görseldeki logonun üstüne konup piksel düzeyinde karşılaştırıldı (25 px yüksek kaynakta ≈ %92 örtüşme; kalan fark kenar yumuşatması). Görseldeki harflerin çevresindeki ince koyu gölge eklenmedi (koyu zeminde görünmüyor).
+- Açık nokta: Tasarımcının asıl logo dosyası gelirse `fitera_logo.svg` ve `FiteraLogo.kt` içindeki yol verisi birlikte değiştirilir.
+- Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı; emülatörde açılış ekranında görsel kontrol yapıldı, 10.12.2026)
+- Dokunulan dosyalar: `app/src/main/java/com/fitera/app/ui/components/FiteraLogo.kt`, `app/src/main/java/com/fitera/app/ui/auth/splash/SplashScreen.kt`, `app/src/main/res/values/strings.xml`, `docs/design/fitera_logo.svg`
 
 ### Yemek fotoğrafı: kamera ve yükleme
 - Seçim: **Uygulama içi kamera (CameraX).** Tasarımda kadraj halkası, flaş, kamera çevirme ve galeri butonu olan özel bir ekran var. Galeri için sistem Photo Picker kullanılır. Yüklemeden önce fotoğrafın uzun kenarı **1024 px'e** küçültülür, JPEG olarak yeniden kodlanır (EXIF ve konum bilgisi düşer). Fotoğraf kullanıcıya özel private bucket'a yüklenir.
@@ -315,9 +366,10 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 | 9 | minSdk / targetSdk | Desugaring, Health Connect, kamera |
 | 10 | Oturumun şifreli saklanması gerekli mi? | Oturum yönetimi |
 | 11 | Debug/release için ayrı Supabase projesi | Derleme yapılandırması |
-| 12 | Yazı tipleri (ad, lisans) | Tipografi (bkz. `typography-system.md`) |
+| 12 | ~~Yazı tipleri (ad, lisans)~~ — kapandı (10.12.2026): display Archivo, arayüz Inter (bkz. "Marka display fontu", "Arayüz fontu") | Tipografi (bkz. `typography-system.md`) |
 | 13 | Grafit ve Adaçayı temalarının yüzey/metin renkleri (tasarımda yalnızca renk örnekleri var) ve Kum temasının anlamsal renkleri (modül, makro, mercan) | Tema token'ları (`color-system.md`) |
 | 14 | Su takibinin veri kaynağı (elle giriş mi?) | Ana sayfa "Su" kartı |
 | 15 | Uygulama içi dil değiştirme API'si (per-app language) | Profil → Dil, lokalizasyon |
-| 16 | ~~Yeni adla güncellenmiş tasarım~~ (PDF güncellendi, 09.12.2026). Kalan: "Fitera" logosunun vektör/SVG varlığı | Açılış ekranı, logo varlıkları |
+| 16 | ~~Yeni adla güncellenmiş tasarım~~ (PDF güncellendi, 09.12.2026). ~~"Fitera" logosunun vektör/SVG varlığı~~ (ekran 1 görselinden yeniden çizildi, 10.12.2026; bkz. "Vektör logo"). Kalan: tasarımcının asıl logo dosyası gelirse onunla değiştirmek | Logo varlıkları |
 | 17 | "Akıllı tartı" ve "Kaliper" sekmelerinin içeriği (tasarımda yok) | Yağ oranı ekranı |
+| 18 | Android 12+ sistem splash'i (SplashScreen API): kullanılacak mı, ikon/zemin ne olacak | Uygulama açılışı, `themes.xml` |

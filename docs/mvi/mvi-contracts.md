@@ -13,7 +13,7 @@
 
 ## 2. UiState
 
-- `data class <Screen>UiState(...)` biçiminde tanımlanır. **Bütün alanların varsayılan değeri vardır.** Böylece `<Screen>UiState()` her zaman geçerli bir başlangıç durumudur ve `@Preview`'da doğrudan kullanılır.
+- `data class <Screen>UiState(...)` biçiminde tanımlanır. **Bütün alanların varsayılan değeri vardır.** Böylece `<Screen>UiState()` her zaman geçerli bir başlangıç durumudur ve testlerde doğrudan kullanılır.
 - Immutable'dır. Güncelleme yalnızca `copy(...)` ile yapılır. Koleksiyonlar `List` / `Set` / `Map` olur, `Mutable*` kullanılmaz.
 - Ekranın gözlemlenebilir **bütün** durumunu taşır (single source of truth).
 - Yalnızca `data/model` tiplerini ve UI'a özgü basit tipleri içerir. DTO, Room entity ya da Supabase tipi **içermez**.

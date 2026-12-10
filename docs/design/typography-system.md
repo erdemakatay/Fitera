@@ -1,7 +1,7 @@
 # Fitera — Tipografi Sistemi
 
 > Fitera'nın tipografisi için **tek doğruluk kaynağıdır**.
-> **Önemli:** Tasarım PDF'indeki ekranlar görüntü olarak gömülü. Yazı tipi adları dosyadan okunamadı (PDF'in kendi başlıkları Inter ile yazılmış, ama bu ekranların fontu olduğunu kanıtlamaz). Aşağıdaki **punto değerleri ekran görüntülerinden ölçülerek tahmin edildi** (ekran genişliği 393 dp varsayıldı, glif yüksekliğinden puntoya çevrildi) ve ±2 sp hata payı taşır. Font adları ve kesin ölçüler tasarım kaynağıyla doğrulanmalı (`decisions.md` → F/12).
+> **Önemli:** Tasarım PDF'indeki ekranlar görüntü olarak gömülü. Yazı tipi adları dosyadan okunamadı (PDF'in kendi başlıkları Inter ile yazılmış, ama bu ekranların fontu olduğunu kanıtlamaz). Aşağıdaki **punto değerleri ekran görüntülerinden ölçülerek tahmin edildi** (ekran genişliği 393 dp varsayıldı, glif yüksekliğinden puntoya çevrildi) ve ±2 sp hata payı taşır. Fontlar seçildi (display: Archivo, sans: Inter, 10.12.2026; `decisions.md` → "Marka display fontu", "Arayüz fontu"); kesin ölçüler tasarım kaynağıyla doğrulanmalı.
 
 ---
 
@@ -17,17 +17,28 @@ Tasarımda iki ayrı karakter var:
 
 | Aile | Görünüm | Nerede | Durum |
 |---|---|---|---|
-| **Display (marka)** | Geniş (extended), çok kalın, italik, BÜYÜK HARF | Logo "FİTERA", tanıtım başlıkları ("HER YERDE, DİLEDİĞİN AN"), "HESABINI OLUŞTUR", tanıtım butonu "HAYDİ BAŞLAYALIM" | **Font adı açık karar.** Kullanılacak font, Türkçe karakterleri (İ, Ş, Ğ, Ü, Ö, Ç) desteklemeli ve lisansı uygulamaya gömmeye izin vermeli |
-| **Sans (arayüz)** | Geometrik-grotesk; büyük başlık ve rakamlarda **ince (Light)**, gövdede Regular/Medium | Diğer bütün metinler | Inter ile uyumlu görünüyor. **Doğrulanana kadar `FontFamily.Default` kullanılır** |
+| **Display (marka)** | Geniş (extended), çok kalın, italik, BÜYÜK HARF | Tanıtım başlıkları ("HER YERDE, DİLEDİĞİN AN"), "HESABINI OLUŞTUR", tanıtım butonu "HAYDİ BAŞLAYALIM". Logo font değil, vektör çizimdir (`ui/components/FiteraLogo.kt`) | **Archivo Expanded Black Italic** (Omnibus-Type, SIL OFL 1.1). Değişken Archivo-Italic dosyasından `wdth=125`, `wght=900` sabit kesimi: `res/font/archivo_expanded_black_italic.ttf`. Türkçe karakterlerin hepsi var. Lisans metni: `assets/licenses/archivo_OFL.txt` (10.12.2026) |
+| **Sans (arayüz)** | Geometrik-grotesk; büyük başlık ve rakamlarda **ince (Light)**, gövdede Regular/Medium | Diğer bütün metinler | **Inter 4.1** (OFL 1.1): Light, Regular, Medium, SemiBold sabit dosyaları `res/font`'ta |
 
 Karakteristik nokta: Ekran başlıkları ("Antrenman", "Günaydın, Ece") ve büyük metrikler ("69,8", "%18,5", "1.060") **kalın değil, ince (Light)** yazılmış.
 
 ```kotlin
-// ui/theme/Type.kt — fontlar doğrulanınca güncellenir
+// ui/theme/Type.kt — display fontu Archivo; sans doğrulanınca güncellenir
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import com.fitera.app.R
 
-val FiteraSans: FontFamily = FontFamily.Default      // TODO(F/12): Inter doğrulanırsa res/font'tan
-val FiteraDisplay: FontFamily = FontFamily.Default   // TODO(F/12): marka display fontu
+val FiteraSans: FontFamily = FontFamily(   // Inter 4.1 — sabit kalınlık dosyaları (minSdk 24)
+    Font(R.font.inter_light, FontWeight.Light),
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+)
+val FiteraDisplay: FontFamily = FontFamily(
+    Font(R.font.archivo_expanded_black_italic, FontWeight.Black, FontStyle.Italic),
+)
 ```
 
 ---
@@ -100,7 +111,7 @@ Material 3'te display fontu için ayrı slot yok. Marka stilleri genişletilmiş
 | `brandHeadline` | Display, Black, italik | 24 / 26 | Tanıtım başlıkları: "HER YERDE, DİLEDİĞİN AN", "SENİ TANIYAN YAPAY ZEKÂ KOÇUN.", "TABAĞINI ÇEK, GERİSİ BİZDE." | ölçüldü (1) |
 | `brandButton` | Display, Black, italik | 15 / 20 | "HAYDİ BAŞLAYALIM", "KAYIT OL" | tahmini |
 
-> Ağırlık şimdilik `Black`'tir. Seçilen display fontunda `Black` yoksa `ExtraBold`'a inilir; bu, font seçimiyle birlikte kararlaştırılır (F/12).
+> Ağırlık `Black`'tir (Archivo 900). Projede yalnızca Black Italic kesimi var; display stilinde başka ağırlık ya da dik (italik olmayan) kullanım gerekirse yeni kesim eklenir.
 
 ```kotlin
 import androidx.compose.material3.MaterialTheme

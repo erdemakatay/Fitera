@@ -144,7 +144,7 @@ Her ekran `ui/<feature>/<screen>/` paketi altında, üç dosya halinde:
 
 - **`<Screen>Route` (stateful)**: `viewModel: <Screen>ViewModel = hiltViewModel()` alır, `collectAsStateWithLifecycle()` ile state'i toplar, Effect'leri `LaunchedEffect` içinde tüketir (navigasyon burada yapılır) ve stateless gövdeyi besler.
 - **`<Screen>Screen` (stateless)**: `state: <Screen>UiState` + `onIntent: (<Screen>Intent) -> Unit` parametreleriyle çizer. Bunların dışında yalnızca `modifier` ve gerekirse `snackbarHostState` alabilir. Geri dâhil tüm navigasyon ve durum değiştiren aksiyonlar `onIntent` üzerinden gider (ör. geri için `BackClicked` intent'i → ViewModel Effect gönderir → Route navigasyonu yapar).
-- `@Preview`'lar stateless gövdeyi Hilt'siz, sabit `<Screen>UiState()` ile render eder.
+- Ekran dosyalarına (`<Screen>Screen.kt`) `@Preview` **yazılmaz**; ekran emülatörde/cihazda kontrol edilir (bkz. `docs/decisions.md` → "Ekran önizlemeleri").
 
 ### 4.6) Katman sınırı
 

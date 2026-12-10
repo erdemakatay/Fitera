@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">Fitera</string>
+
+    <!-- Açılış ekranı (tasarım ekran 1) -->
+    <!-- Logonun ekran okuyucu açıklaması; logo vektör çizimdir (ui/components/FiteraLogo.kt, decisions.md F/16) -->
+    <string name="splash_logo" translatable="false">FİTERA</string>
+    <string name="splash_tagline">Seni tanıyan yapay zekâ koçun</string>
+    <string name="splash_headline">HER YERDE,\nDİLEDİĞİN AN</string>
+    <string name="splash_headline_accent">SPOR KEYFİ</string>
+    <string name="splash_description">Spor salonunda, evde ya da açık havada yapabileceğin egzersizler ve sana özel beslenme planıyla yapay zekâ koçun seni bekliyor.</string>
+    <string name="splash_tap_to_continue">DEVAM ETMEK İÇİN DOKUN</string>
 </resources>

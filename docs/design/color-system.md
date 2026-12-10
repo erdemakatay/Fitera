@@ -342,7 +342,7 @@ LinearProgressIndicator(
 **Yap**
 - Renklere her zaman `MaterialTheme.colorScheme.*` ya da `MaterialTheme.fitera.*` üzerinden eriş.
 - Metin rengini zeminin `on*` çiftinden seç.
-- Yeni bir ekranı en az **Onyx ve Kum**'da önizle (koyu/açık sorunları erken çıkar).
+- Yeni bir ekranı emülatörde en az **Onyx ve Kum** temasıyla kontrol et (koyu/açık sorunları erken çıkar). Ekran dosyalarına `@Preview` yazılmaz (AGENTS §4.5).
 - Anlamsal rengi yalnızca kendi anlamında kullan (uyku moru uyku içindir).
 
 **Yapma**

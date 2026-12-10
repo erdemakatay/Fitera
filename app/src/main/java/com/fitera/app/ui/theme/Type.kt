@@ -6,15 +6,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.fitera.app.R
 
 // Değerler: docs/design/typography-system.md §2–§4 (ölçümler ±2 sp tahmini, F/12).
 
-val FiteraSans: FontFamily = FontFamily.Default      // TODO(F/12): Inter doğrulanırsa res/font'tan
-val FiteraDisplay: FontFamily = FontFamily.Default   // TODO(F/12): marka display fontu
+// Arayüz fontu: Inter 4.1 (rsms/inter, OFL 1.1, lisans: assets/licenses/inter_OFL.txt).
+// Sabit kalınlık dosyaları kullanılır; değişken fontun kalınlık ekseni minSdk 24'te ayarlanamaz.
+// Slotların kullandığı kalınlıklar: Light (başlık, metrik), Regular (gövde), Medium (title, label), SemiBold (buton).
+val FiteraSans: FontFamily = FontFamily(
+    Font(R.font.inter_light, FontWeight.Light),
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+)
+
+// Marka display fontu: Archivo Expanded Black Italic (OFL 1.1, lisans: assets/licenses/archivo_OFL.txt).
+// Değişken Archivo-Italic[wdth,wght] dosyasından wdth=125, wght=900 sabit kesimi. Yalnızca bu kesim var;
+// display stilleri hep Black + Italic olduğu için başka ağırlık eklenmedi.
+val FiteraDisplay: FontFamily = FontFamily(
+    Font(R.font.archivo_expanded_black_italic, FontWeight.Black, FontStyle.Italic),
+)
 
 private fun sans(weight: FontWeight, size: Int, line: Int, tracking: Double = 0.0) = TextStyle(
     fontFamily = FiteraSans, fontWeight = weight,
@@ -39,7 +55,7 @@ val FiteraTypography = Typography(
     labelSmall     = sans(FontWeight.Medium, 11, 14, 1.5),
 )
 
-// ── Marka (display) stilleri — Material 3'te karşılığı yok ──
+
 @Immutable
 data class FiteraExtendedTypography(
     val brandHero: TextStyle,

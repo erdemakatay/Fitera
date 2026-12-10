@@ -160,7 +160,7 @@ Dinlenme sayacı ve antrenman süresi ViewModel'de coroutine ile sayılır. Saya
 İki composable zorunludur:
 
 - **`<Screen>Route`** (stateful): ViewModel'i `hiltViewModel()` ile alır, state'i `collectAsStateWithLifecycle()` ile toplar ve Effect'leri `LaunchedEffect` içinde tüketir. Navigasyon lambdalarını ve Android launcher'larını (`rememberLauncherForActivityResult`) burada kurar. **Tek MVI köprüsü burasıdır.**
-- **`<Screen>Screen`** (stateless): Yalnızca `state: <Screen>UiState` ve `onIntent: (<Screen>Intent) -> Unit` alır (gerekirse `snackbarHostState` ve `modifier`). Preview edilebilir olmalıdır.
+- **`<Screen>Screen`** (stateless): Yalnızca `state: <Screen>UiState` ve `onIntent: (<Screen>Intent) -> Unit` alır (gerekirse `snackbarHostState` ve `modifier`). Hilt ve ViewModel olmadan çizilebilir olmalıdır (test için).
 
 ```kotlin
 @Composable
@@ -208,7 +208,7 @@ fun RegisterRoute(
 - `<Screen>Screen` içinde ViewModel referansı, repository çağrısı ya da iş mantığı **yasaktır**. Geri dahil bütün aksiyonlar `onIntent(...)` üzerinden gider.
 - Navigasyon, Route'a dışarıdan verilen lambdalarla yapılır. ViewModel navigasyonu bilmez.
 - Leaf composable'ların kendi küçük callback'leri (ör. `SetRow(onWeightChange = ...)`) serbesttir. Kural yalnızca üst stateless gövdeye uygulanır.
-- `@Preview`, stateless gövdeyi Hilt olmadan, sabit bir `<Screen>UiState(...)` ile ve `FiteraTheme` içinde render eder. Uygulamada 4 tema olduğu için önemli ekranlarda en az Onyx ve Kum önizlemesi bulunur.
+- Ekran dosyalarına `@Preview` yazılmaz (AGENTS §4.5). Koyu/açık tema sorunları emülatörde en az Onyx ve Kum temasıyla kontrol edilir.
 
 ---
 
