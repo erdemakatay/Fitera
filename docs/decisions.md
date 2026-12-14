@@ -74,6 +74,7 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
     - Kök composable `ui/main/FiteraApp.kt`: `MainViewModel`'den temayı okur, sistem çubuğu stilini `LocalActivity` üzerinden ayarlar, `FiteraTheme { AppNavHost() }` çizer. `MainActivity` yalnızca `enableEdgeToEdge()` + `setContent { FiteraApp() }` içerir.
 - **Güncelleme (09.12.2026, kullanıcı kararı):** Tema seçim ekranı kaldırıldı (bkz. D → "Tema seçim ekranı"). NavHost en az bir hedef olmadan kurulamadığı için `ui/navigation/AppNavHost.kt` ve `AppDestinations.kt` de kaldırıldı; `FiteraApp` şimdilik yalnızca tema zeminini çizer (`TODO(Navigasyon)`). Bağımlılıklar, eklenti ve yukarıdaki rota/graf kuralları **geçerlidir**; NavHost ilk ekranla (splash, `auth` grafiği) yeniden eklenir. Uygulama ekranlar PDF sırasıyla yazılarak ilerler. **Ek güncelleme (09.12.2026):** `FiteraApp` ve `MainViewModel` de geri alındı; `MainActivity` şimdilik yalnızca `FiteraTheme { Surface(...) }` çizer.
 - **Güncelleme (10.12.2026, kullanıcı onayı: açılış ekranı Batch 2):** NavHost ilk ekranla geri eklendi. `ui/navigation/AppDestinations.kt` → `AuthGraph`, `SplashDestination`; `ui/navigation/AppNavHost.kt` → başlangıç hedefi `AuthGraph`, onun içinde `SplashDestination` → `SplashRoute`. Tanıtım ekranına geçiş (`onNavigateToIntro`) hedef ekran yazılana kadar `TODO(Navigasyon)`. `MainActivity` şimdilik doğrudan `FiteraTheme { AppNavHost() }` çizer (varsayılan tema Onyx); `FiteraApp`/`MainViewModel` tema tercihi saklanmaya başlayınca eklenir.
+- **Güncelleme (14.12.2026):** `IntroDestination` eklendi; `SplashRoute.onNavigateToIntro` → `navController.navigate(IntroDestination)`. Kayıt ekranına geçiş (`IntroRoute.onNavigateToRegister`) `TODO(Navigasyon)` (bkz. D → "Tanıtım ekranı").
 - Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı, 10.12.2026; emülatörde açılış ekranının açıldığı görüldü)
 - Dokunulan dosyalar: `gradle/libs.versions.toml`, `build.gradle.kts`, `app/build.gradle.kts`, `ui/navigation/AppDestinations.kt`, `ui/navigation/AppNavHost.kt`, ~~`ui/main/FiteraApp.kt`~~, `MainActivity.kt`
 
@@ -85,6 +86,14 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 - Kapsam: Kural ekran dosyaları içindir. Ortak bileşenlerdeki önizleme (`ui/components/FiteraLogo.kt`) bu kararla kaldırılmadı.
 - Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı, 10.12.2026)
 - Dokunulan dosyalar: `ui/auth/splash/SplashScreen.kt`, `AGENTS.MD`, `docs/mvi/mvi-overview.md`, `docs/mvi/mvi-viewmodel-rules.md`, `docs/mvi/mvi-contracts.md`, `docs/design/color-system.md`
+
+### Dosya düzeyi sabitlerin yeri
+- Seçim: **Dosya düzeyi `private val` / `private const val` sabitleri (ölçü, saydamlık, renk, yol verisi) import'ların hemen altına, ilk tanımdan önce yazılır.** Yeni dosyalar da bu düzende yazılır.
+- Durum: Onaylı (kullanıcı kararı, 14.12.2026: "diğer kodlarımda da varsa en üste taşı")
+- Tarih: 14.12.2026
+- Alternatifler: Sabitleri dosyanın sonunda tutmak (önceki düzen; okuyucu önce Route/Screen'i görür). Kullanıcı üstte görmeyi tercih etti. Editörde katlamak için `// <editor-fold desc="..." defaultstate="collapsed">` kullanılabilir; zorunlu değil.
+- Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı, 14.12.2026)
+- Dokunulan dosyalar: `ui/auth/intro/IntroScreen.kt` (kullanıcı taşıdı), `ui/auth/splash/SplashScreen.kt`, `ui/components/CoachRobot.kt`, `ui/components/FiteraLogo.kt`
 
 ### Sunum mimarisi — MVI ve tek seferlik olaylar
 - Seçim: **MVI (State + Intent + Effect). Tek seferlik olaylar (navigasyon, snackbar, launcher tetikleme) `Channel<Effect>` ile verilir ve Route'ta `LaunchedEffect` içinde tüketilir.** State içinde `navigateToX: Boolean` gibi bayraklar ve bunları sıfırlayan `XHandled` intent'leri **kullanılmaz**.
@@ -283,6 +292,18 @@ Projede alınan bütün mimari ve teknik kararları, karar geçmişiyle birlikte
 - Açık nokta: Tasarımcının asıl logo dosyası gelirse `fitera_logo.svg` ve `FiteraLogo.kt` içindeki yol verisi birlikte değiştirilir.
 - Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı; emülatörde açılış ekranında görsel kontrol yapıldı, 10.12.2026)
 - Dokunulan dosyalar: `app/src/main/java/com/fitera/app/ui/components/FiteraLogo.kt`, `app/src/main/java/com/fitera/app/ui/auth/splash/SplashScreen.kt`, `app/src/main/res/values/strings.xml`, `docs/design/fitera_logo.svg`
+
+### Tanıtım ekranı (splash sonrası, 3 adım)
+- Seçim: **`ui/auth/intro/` altında MVI üçlüsü (`IntroContract`, `IntroViewModel`, `IntroScreen`), tek rota (`IntroDestination`), 3 adım `IntroUiState(pageCount = 3, currentPage)` ile tutulur.** Splash'e dokununca intro açılır (splash backstack'te kalır). "Atla" → `IntroEffect.NavigateToRegister`. Birincil buton ("HAYDİ BAŞLAYALIM") son adım değilse adımı ilerletir, son adımda `NavigateToRegister`. Adımlar yalnızca butonla değişir (kaydırma yok), geri tuşu adım geri almaz. Kayıt ekranı yazılana kadar geçiş `AppNavHost`'ta `TODO(Navigasyon)`.
+- 1. adım (AI koç): Üst bar (44 dp `FiteraLogo` + "Atla" `onSurfaceVariant`), vurgu renginde saydam halkalar (yarıçap 120/167/217 dp, alfa 0,10/0,06/0,05) ve robotun arkasında disk (75 dp, dolgu 0,06, kenar 0,22), kullanıcı balonu (`inverseSurface`, sağ alt köşe 4 dp), koç balonu (`surfaceContainer` + `outlineVariant` kenar, yanında `CoachAvatar`), `brandHeadline` başlık, açıklama (`onSurface` %68, en fazla 300 dp), 3'lü gösterge (etkin adım 20×4 dp hap `primary`, diğerleri 4 dp nokta `onSurface` %25), tam genişlik birincil buton (`secondary`/`onSecondary`, 50 dp, `brandButton`).
+- Robot: `ui/components/CoachRobot.kt` (`CoachRobot`, `CoachAvatar`), görselden piksel koordinatlarıyla Canvas'ta yeniden çizildi. **Bir görsel varlık gibi ele alınır: renkleri temadan değil görselden örneklenmiş sabitlerdir** (kalp yeşili #4CC38A, `Nutrition` #88E29E'den belirgin farklı olduğu için token kullanılmadı). Dekoratiftir, erişilebilirlik metni yok (tasarımda karşılığı yok).
+- Durum: Öneri — onay bekliyor (kullanıcı planı "başla" ile onayladı; aşağıdaki varsayılanlar kullanıcıya soruldu, cevap gelmeden uygulandı)
+- Tarih: 14.12.2026
+- Alternatifler: Her adım için ayrı rota (3 ViewModel, tekrar eden üst bar/gösterge/buton). `HorizontalPager` ile kaydırma (tasarımda davranış tanımlı değil). Robot için tema token'ları (Grafit/Adaçayı'da maskot renk değiştirirdi; görselle örtüşmez). Robotu raster olarak eklemek (tasarımcı dosyası yok).
+- Ölçü kaynağı: Kullanıcının verdiği 1. adım görseli (telefon iç genişliği ≈ 332 px ≈ 393 dp, 1 px ≈ 1,184 dp); `docs/design/` dosyalarında karşılığı yok. Balon genişlikleri (246/218 dp) ve açıklama genişliği, emülatörde görseldeki satır kırılmaları tutana kadar ayarlandı.
+- Açık noktalar: (1) Adım 2 ve 3 tasarımları bekleniyor; o zamana kadar gösterge ilerler ama 1. adımın içeriği görünür (`TODO(Tanıtım 2–3)`). (2) Robotun tasarımcı dosyası gelirse `CoachRobot.kt` değiştirilir. (3) Splash göstergesi 2'li kaldı; tanıtımın 3 adımıyla ilişkisi kullanıcı kararı bekliyor. (4) EN metinler yok. (5) Kum temasında görsel kontrol yapılmadı.
+- Kod durumu: KOD HİZALANDI (`./gradlew :app:assembleDebug :app:testDebugUnitTest` başarılı; `IntroViewModelTest` 4/4; emülatörde Onyx ile görsel kontrol, splash → intro geçişi ve buton ile adım ilerlemesi görüldü, 14.12.2026)
+- Dokunulan dosyalar: `ui/auth/intro/IntroContract.kt`, `ui/auth/intro/IntroViewModel.kt`, `ui/auth/intro/IntroScreen.kt`, `ui/components/CoachRobot.kt`, `res/values/strings.xml`, `src/test/.../ui/auth/intro/IntroViewModelTest.kt`, `ui/navigation/AppDestinations.kt`, `ui/navigation/AppNavHost.kt`
 
 ### Yemek fotoğrafı: kamera ve yükleme
 - Seçim: **Uygulama içi kamera (CameraX).** Tasarımda kadraj halkası, flaş, kamera çevirme ve galeri butonu olan özel bir ekran var. Galeri için sistem Photo Picker kullanılır. Yüklemeden önce fotoğrafın uzun kenarı **1024 px'e** küçültülür, JPEG olarak yeniden kodlanır (EXIF ve konum bilgisi düşer). Fotoğraf kullanıcıya özel private bucket'a yüklenir.

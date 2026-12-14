@@ -1,0 +1,285 @@
+package com.fitera.app.ui.auth.intro
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fitera.app.R
+import com.fitera.app.ui.components.CoachAvatar
+import com.fitera.app.ui.components.CoachRobot
+import com.fitera.app.ui.components.FiteraLogo
+import com.fitera.app.ui.theme.fiteraType
+
+private val TopBarLogoWidth = 44.dp
+private val TextHorizontalPadding = 32.dp
+private val ButtonHorizontalPadding = 38.dp
+private val ButtonHeight = 50.dp
+
+private val RingStrokeWidth = 1.dp
+private val DiscRadius = 75.dp
+private const val DiscFillAlpha = 0.06f
+private const val DiscEdgeAlpha = 0.22f
+private val Rings = listOf(120.dp to 0.10f, 167.dp to 0.06f, 217.dp to 0.05f)
+private val RobotOffsetY = (-11).dp
+
+private val UserBubbleMaxWidth = 246.dp
+private val UserBubbleEndPadding = 8.dp
+private val UserBubbleShape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomEnd = 4.dp, bottomStart = 12.dp)
+private val CoachBubbleMaxWidth = 218.dp
+private val CoachAvatarStartPadding = 36.dp
+private val CoachBubbleShape = RoundedCornerShape(12.dp)
+
+private val IndicatorSize = 4.dp
+private val IndicatorActiveWidth = 20.dp
+private val IndicatorGap = 6.dp
+private const val IndicatorInactiveAlpha = 0.25f
+
+private const val DescriptionAlpha = 0.68f
+private val DescriptionMaxWidth = 300.dp
+
+
+@Composable
+fun IntroRoute(
+    onNavigateToRegister: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: IntroViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentOnNavigateToRegister by rememberUpdatedState(onNavigateToRegister)
+
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { effect ->
+            when (effect) {
+                is IntroEffect.NavigateToRegister -> currentOnNavigateToRegister()
+            }
+        }
+    }
+
+    IntroScreen(
+        state = uiState,
+        onIntent = viewModel::onIntent,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun IntroScreen(
+    state: IntroUiState,
+    onIntent: (IntroIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .systemBarsPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        TopBar(onSkip = { onIntent(IntroIntent.SkipClicked) })
+        Spacer(Modifier.height(24.dp))
+        CoachStep()
+        Spacer(Modifier.height(24.dp))
+        PageIndicator(pageCount = state.pageCount, currentPage = state.currentPage)
+        Spacer(Modifier.height(21.dp))
+        Button(
+            onClick = { onIntent(IntroIntent.PrimaryClicked) },
+            modifier = Modifier
+                .padding(horizontal = ButtonHorizontalPadding)
+                .fillMaxWidth()
+                .height(ButtonHeight),
+            shape = CircleShape,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.secondary,
+                contentColor = MaterialTheme.colorScheme.onSecondary,
+            ),
+        ) {
+            Text(
+                text = stringResource(R.string.intro_start),
+                style = MaterialTheme.fiteraType.brandButton,
+            )
+        }
+        Spacer(Modifier.height(20.dp))
+    }
+}
+
+@Composable
+private fun TopBar(onSkip: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp, start = 24.dp, end = 24.dp)
+            .height(48.dp),
+    ) {
+        FiteraLogo(
+            contentDescription = stringResource(R.string.app_name),
+            width = TopBarLogoWidth,
+            modifier = Modifier.align(Alignment.Center),
+        )
+        TextButton(
+            onClick = onSkip,
+            modifier = Modifier.align(Alignment.CenterEnd),
+        ) {
+            Text(
+                text = stringResource(R.string.intro_skip),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** 1. adım: AI koç. */
+@Composable
+private fun ColumnScope.CoachStep() {
+    CoachHero(modifier = Modifier.weight(1f))
+    Spacer(Modifier.height(18.dp))
+    Text(
+        text = stringResource(R.string.intro_coach_headline),
+        style = MaterialTheme.fiteraType.brandHeadline,
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(horizontal = TextHorizontalPadding),
+    )
+    Spacer(Modifier.height(12.dp))
+    Text(
+        text = stringResource(R.string.intro_coach_description),
+        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 21.sp),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = DescriptionAlpha),
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .padding(horizontal = TextHorizontalPadding)
+            .widthIn(max = DescriptionMaxWidth),
+    )
+}
+
+/**
+ * Halkalar, koç ve iki sohbet balonu. Halkaların merkezi alanın merkezidir; kullanıcı balonu
+ * üst kenara, koç balonu alt kenara yaslanır (görselde ikisi merkeze eşit uzaklıkta).
+ */
+@Composable
+private fun CoachHero(modifier: Modifier = Modifier) {
+    val accent = MaterialTheme.colorScheme.primary
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .drawBehind {
+                val stroke = Stroke(width = RingStrokeWidth.toPx())
+                drawCircle(accent.copy(alpha = DiscFillAlpha), radius = DiscRadius.toPx())
+                drawCircle(accent.copy(alpha = DiscEdgeAlpha), radius = DiscRadius.toPx(), style = stroke)
+                Rings.forEach { (radius, alpha) ->
+                    drawCircle(accent.copy(alpha = alpha), radius = radius.toPx(), style = stroke)
+                }
+            },
+    ) {
+        CoachRobot(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .offset(y = RobotOffsetY),
+        )
+        UserBubble(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(end = UserBubbleEndPadding),
+        )
+        CoachBubble(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = CoachAvatarStartPadding),
+        )
+    }
+}
+
+@Composable
+private fun UserBubble(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.intro_coach_user_message),
+        style = bubbleTextStyle(),
+        color = MaterialTheme.colorScheme.inverseOnSurface,
+        modifier = modifier
+            .widthIn(max = UserBubbleMaxWidth)
+            .background(MaterialTheme.colorScheme.inverseSurface, UserBubbleShape)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    )
+}
+
+@Composable
+private fun CoachBubble(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        CoachAvatar(modifier = Modifier.padding(top = 4.dp))
+        Text(
+            text = stringResource(R.string.intro_coach_reply),
+            style = bubbleTextStyle(),
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier
+                .widthIn(max = CoachBubbleMaxWidth)
+                .background(MaterialTheme.colorScheme.surfaceContainer, CoachBubbleShape)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CoachBubbleShape)
+                .padding(12.dp),
+        )
+    }
+}
+
+@Composable
+private fun bubbleTextStyle() = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 19.sp)
+
+/** Etkin adım hap, diğerleri nokta. */
+@Composable
+private fun PageIndicator(pageCount: Int, currentPage: Int) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(IndicatorGap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(pageCount) { index ->
+            val active = index == currentPage
+            Box(
+                modifier = Modifier
+                    .size(height = IndicatorSize, width = if (active) IndicatorActiveWidth else IndicatorSize)
+                    .background(
+                        color = if (active) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = IndicatorInactiveAlpha)
+                        },
+                        shape = CircleShape,
+                    ),
+            )
+        }
+    }
+}
+

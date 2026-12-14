@@ -13,11 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.fitera.app.R
 
-// Değerler: docs/design/typography-system.md §2–§4 (ölçümler ±2 sp tahmini, F/12).
 
-// Arayüz fontu: Inter 4.1 (rsms/inter, OFL 1.1, lisans: assets/licenses/inter_OFL.txt).
-// Sabit kalınlık dosyaları kullanılır; değişken fontun kalınlık ekseni minSdk 24'te ayarlanamaz.
-// Slotların kullandığı kalınlıklar: Light (başlık, metrik), Regular (gövde), Medium (title, label), SemiBold (buton).
 val FiteraSans: FontFamily = FontFamily(
     Font(R.font.inter_light, FontWeight.Light),
     Font(R.font.inter_regular, FontWeight.Normal),
@@ -25,9 +21,6 @@ val FiteraSans: FontFamily = FontFamily(
     Font(R.font.inter_semibold, FontWeight.SemiBold),
 )
 
-// Marka display fontu: Archivo Expanded Black Italic (OFL 1.1, lisans: assets/licenses/archivo_OFL.txt).
-// Değişken Archivo-Italic[wdth,wght] dosyasından wdth=125, wght=900 sabit kesimi. Yalnızca bu kesim var;
-// display stilleri hep Black + Italic olduğu için başka ağırlık eklenmedi.
 val FiteraDisplay: FontFamily = FontFamily(
     Font(R.font.archivo_expanded_black_italic, FontWeight.Black, FontStyle.Italic),
 )

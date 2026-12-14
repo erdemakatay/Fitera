@@ -42,6 +42,21 @@ import com.fitera.app.ui.components.FiteraLogo
 import com.fitera.app.ui.theme.fitera
 import com.fitera.app.ui.theme.fiteraType
 
+private val ScreenHorizontalPadding = 32.dp
+private val OuterRingDiameter = 284.dp
+private val InnerRingDiameter = 208.dp
+private val RingStrokeWidth = 1.dp
+private val ArcStrokeWidth = 2.dp
+private const val ArcStartAngle = -90f // saat 12 yönü
+private const val ArcSweepAngle = 95f
+private val IndicatorWidth = 24.dp
+private val IndicatorHeight = 2.dp
+private val IndicatorGap = 4.dp
+
+private const val TaglineAlpha = 0.88f
+private const val DescriptionAlpha = 0.68f
+private val DescriptionMaxWidth = 320.dp
+
 @Composable
 fun SplashRoute(
     onNavigateToIntro: () -> Unit,
@@ -199,18 +214,3 @@ private fun PageIndicator(pageCount: Int, currentPage: Int) {
         }
     }
 }
-
-private val ScreenHorizontalPadding = 32.dp
-private val OuterRingDiameter = 284.dp
-private val InnerRingDiameter = 208.dp
-private val RingStrokeWidth = 1.dp
-private val ArcStrokeWidth = 2.dp
-private const val ArcStartAngle = -90f // saat 12 yönü
-private const val ArcSweepAngle = 95f
-private val IndicatorWidth = 24.dp
-private val IndicatorHeight = 2.dp
-private val IndicatorGap = 4.dp
-
-private const val TaglineAlpha = 0.88f
-private const val DescriptionAlpha = 0.68f
-private val DescriptionMaxWidth = 320.dp

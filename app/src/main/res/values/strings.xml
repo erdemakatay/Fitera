@@ -9,4 +9,13 @@
     <string name="splash_headline_accent">SPOR KEYFİ</string>
     <string name="splash_description">Spor salonunda, evde ya da açık havada yapabileceğin egzersizler ve sana özel beslenme planıyla yapay zekâ koçun seni bekliyor.</string>
     <string name="splash_tap_to_continue">DEVAM ETMEK İÇİN DOKUN</string>
+
+    <!-- Tanıtım ekranı -->
+    <string name="intro_skip">Atla</string>
+    <string name="intro_start">HAYDİ BAŞLAYALIM</string>
+    <!-- 1. adım: AI koç -->
+    <string name="intro_coach_user_message">30 dakikam var, evdeyim. Ne yapayım?</string>
+    <string name="intro_coach_reply">Dün bacak çalıştın. Bugün evde 25 dakikalık üst vücut hazırladım, ekipman gerekmiyor.</string>
+    <string name="intro_coach_headline">SENİ TANIYAN\nYAPAY ZEKÂ\nKOÇUN.</string>
+    <string name="intro_coach_description">Personel trainer ya da diyetisyen olmadan; hedefine, geçmişine ve gününe göre konuşan bir koç.</string>
 </resources>

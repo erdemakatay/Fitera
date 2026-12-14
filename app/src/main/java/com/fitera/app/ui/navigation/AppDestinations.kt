@@ -11,3 +11,6 @@ data object AuthGraph
 
 @Serializable
 data object SplashDestination
+
+@Serializable
+data object IntroDestination

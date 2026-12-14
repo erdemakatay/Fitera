@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import com.fitera.app.ui.auth.intro.IntroRoute
 import com.fitera.app.ui.auth.splash.SplashRoute
 
 /**
@@ -26,8 +27,13 @@ fun AppNavHost(
         navigation<AuthGraph>(startDestination = SplashDestination) {
             composable<SplashDestination> {
                 SplashRoute(
-                    // TODO(Navigasyon): Tanıtım (intro) ekranı yazılınca IntroDestination'a gidilir.
-                    onNavigateToIntro = {},
+                    onNavigateToIntro = { navController.navigate(IntroDestination) },
+                )
+            }
+            composable<IntroDestination> {
+                IntroRoute(
+                    // TODO(Navigasyon): Kayıt ekranı (ekran 05) yazılınca RegisterDestination'a gidilir.
+                    onNavigateToRegister = {},
                 )
             }
         }
