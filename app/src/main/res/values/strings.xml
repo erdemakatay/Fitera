@@ -18,4 +18,11 @@
     <string name="intro_coach_reply">Dün bacak çalıştın. Bugün evde 25 dakikalık üst vücut hazırladım, ekipman gerekmiyor.</string>
     <string name="intro_coach_headline">SENİ TANIYAN\nYAPAY ZEKÂ\nKOÇUN.</string>
     <string name="intro_coach_description">Personel trainer ya da diyetisyen olmadan; hedefine, geçmişine ve gününe göre konuşan bir koç.</string>
+    <!-- 2. adım: form rehberi ve kas haritası. "57" hareket kütüphanesi gelene kadar sabit (decisions.md → "Tanıtım ekranı") -->
+    <string name="intro_form_back_straight">SIRT DÜZ</string>
+    <string name="intro_form_muscle_mid_lower_chest">Orta–alt göğüs</string>
+    <string name="intro_form_muscle_upper_chest">Üst göğüs</string>
+    <string name="intro_form_muscle_inner_chest">İç göğüs</string>
+    <string name="intro_form_headline">HER HAREKET,\nDOĞRU FORMDA.</string>
+    <string name="intro_form_description">57 hareket, hangi kası çalıştırdığını gösteren kas haritası ve adım adım form rehberiyle.</string>
 </resources>

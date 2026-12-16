@@ -11,11 +11,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -27,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -38,9 +42,13 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitera.app.R
+import com.fitera.app.ui.components.ChestMuscleThumbnail
+import com.fitera.app.ui.components.ChestRegion
 import com.fitera.app.ui.components.CoachAvatar
 import com.fitera.app.ui.components.CoachRobot
 import com.fitera.app.ui.components.FiteraLogo
+import com.fitera.app.ui.components.FormGuideFigure
+import com.fitera.app.ui.components.FormGuideFigureMaxHeight
 import com.fitera.app.ui.theme.fiteraType
 
 private val TopBarLogoWidth = 44.dp
@@ -69,6 +77,8 @@ private const val IndicatorInactiveAlpha = 0.25f
 
 private const val DescriptionAlpha = 0.68f
 private val DescriptionMaxWidth = 300.dp
+
+private val FigureToMusclesGap = 12.dp
 
 
 @Composable
@@ -110,7 +120,11 @@ fun IntroScreen(
     ) {
         TopBar(onSkip = { onIntent(IntroIntent.SkipClicked) })
         Spacer(Modifier.height(24.dp))
-        CoachStep()
+        StepPager(
+            state = state,
+            onIntent = onIntent,
+            modifier = Modifier.weight(1f),
+        )
         Spacer(Modifier.height(24.dp))
         PageIndicator(pageCount = state.pageCount, currentPage = state.currentPage)
         Spacer(Modifier.height(21.dp))
@@ -161,13 +175,93 @@ private fun TopBar(onSkip: () -> Unit) {
     }
 }
 
+/**
+ * Adımlar kaydırılarak ya da birincil butonla değişir. Doğruluk kaynağı `state.currentPage`'dir:
+ * kaydırma oturunca `PageChanged` gönderilir, butonla gelen adım değişikliğine pager kayarak uyar.
+ */
+@Composable
+private fun StepPager(
+    state: IntroUiState,
+    onIntent: (IntroIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val pagerState = rememberPagerState(initialPage = state.currentPage) { state.pageCount }
+    val currentOnIntent by rememberUpdatedState(onIntent)
+
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            currentOnIntent(IntroIntent.PageChanged(page))
+        }
+    }
+    LaunchedEffect(state.currentPage) {
+        if (pagerState.currentPage != state.currentPage) {
+            pagerState.animateScrollToPage(state.currentPage)
+        }
+    }
+
+    HorizontalPager(
+        state = pagerState,
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+    ) { page ->
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            when (page) {
+                1 -> FormStep()
+                // TODO(Tanıtım 3): 3. adımın tasarımı gelene kadar 1. adımın içeriği.
+                else -> CoachStep()
+            }
+        }
+    }
+}
+
 /** 1. adım: AI koç. */
 @Composable
 private fun ColumnScope.CoachStep() {
     CoachHero(modifier = Modifier.weight(1f))
+    StepText(
+        headline = stringResource(R.string.intro_coach_headline),
+        description = stringResource(R.string.intro_coach_description),
+    )
+}
+
+/** 2. adım: form rehberi ve kas haritası. Figür, alan daralırsa oranını koruyarak küçülür. */
+@Composable
+private fun ColumnScope.FormStep() {
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        FormGuideFigure(
+            backStraightLabel = stringResource(R.string.intro_form_back_straight),
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .heightIn(max = FormGuideFigureMaxHeight),
+        )
+        Spacer(Modifier.height(FigureToMusclesGap))
+        Row {
+            ChestMuscleThumbnail(ChestRegion.MID_LOWER, stringResource(R.string.intro_form_muscle_mid_lower_chest))
+            ChestMuscleThumbnail(ChestRegion.UPPER, stringResource(R.string.intro_form_muscle_upper_chest))
+            ChestMuscleThumbnail(ChestRegion.INNER, stringResource(R.string.intro_form_muscle_inner_chest))
+        }
+    }
+    StepText(
+        headline = stringResource(R.string.intro_form_headline),
+        description = stringResource(R.string.intro_form_description),
+    )
+}
+
+/** Adımın başlığı ve açıklaması; hero ile arası 1. adımla aynı. */
+@Composable
+private fun StepText(headline: String, description: String) {
     Spacer(Modifier.height(18.dp))
     Text(
-        text = stringResource(R.string.intro_coach_headline),
+        text = headline,
         style = MaterialTheme.fiteraType.brandHeadline,
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
@@ -175,7 +269,7 @@ private fun ColumnScope.CoachStep() {
     )
     Spacer(Modifier.height(12.dp))
     Text(
-        text = stringResource(R.string.intro_coach_description),
+        text = description,
         style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 21.sp),
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = DescriptionAlpha),
         textAlign = TextAlign.Center,

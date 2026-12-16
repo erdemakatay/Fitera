@@ -50,4 +50,36 @@ class IntroViewModelTest {
         assertEquals(IntroEffect.NavigateToRegister, viewModel.effect.first())
         assertEquals(2, viewModel.uiState.value.currentPage)
     }
+
+    @Test
+    fun `kaydırma adımı değiştirir, ileri ve geri`() {
+        val viewModel = IntroViewModel()
+
+        viewModel.onIntent(IntroIntent.PageChanged(2))
+        assertEquals(2, viewModel.uiState.value.currentPage)
+
+        viewModel.onIntent(IntroIntent.PageChanged(1))
+        assertEquals(1, viewModel.uiState.value.currentPage)
+    }
+
+    @Test
+    fun `kaydırma adım aralığının dışına çıkmaz`() {
+        val viewModel = IntroViewModel()
+
+        viewModel.onIntent(IntroIntent.PageChanged(5))
+        assertEquals(2, viewModel.uiState.value.currentPage)
+
+        viewModel.onIntent(IntroIntent.PageChanged(-1))
+        assertEquals(0, viewModel.uiState.value.currentPage)
+    }
+
+    @Test
+    fun `kaydırmadan sonra birincil buton bulunduğu adımdan ilerler`() {
+        val viewModel = IntroViewModel()
+        viewModel.onIntent(IntroIntent.PageChanged(1))
+
+        viewModel.onIntent(IntroIntent.PrimaryClicked)
+
+        assertEquals(2, viewModel.uiState.value.currentPage)
+    }
 }

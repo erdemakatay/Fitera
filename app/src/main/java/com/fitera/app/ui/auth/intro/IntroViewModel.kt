@@ -26,6 +26,9 @@ class IntroViewModel @Inject constructor() : ViewModel() {
         when (intent) {
             is IntroIntent.SkipClicked -> sendEffect(IntroEffect.NavigateToRegister)
             is IntroIntent.PrimaryClicked -> onPrimaryClicked()
+            is IntroIntent.PageChanged -> _uiState.update {
+                it.copy(currentPage = intent.page.coerceIn(0, it.pageCount - 1))
+            }
         }
     }
 
