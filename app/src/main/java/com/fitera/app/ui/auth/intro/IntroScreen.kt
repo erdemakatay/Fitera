@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -37,6 +38,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -49,6 +51,8 @@ import com.fitera.app.ui.components.CoachRobot
 import com.fitera.app.ui.components.FiteraLogo
 import com.fitera.app.ui.components.FormGuideFigure
 import com.fitera.app.ui.components.FormGuideFigureMaxHeight
+import com.fitera.app.ui.components.MealScanFigure
+import com.fitera.app.ui.components.MealScanFigureMaxHeight
 import com.fitera.app.ui.theme.fiteraType
 
 private val TopBarLogoWidth = 44.dp
@@ -79,6 +83,13 @@ private const val DescriptionAlpha = 0.68f
 private val DescriptionMaxWidth = 300.dp
 
 private val FigureToMusclesGap = 12.dp
+
+private val MacroPillHeight = 42.dp
+private val MacroPillHorizontalPadding = 19.dp
+private val MacroDividerHeight = 18.dp
+private const val MacroTextAlpha = 0.75f
+// Görseldeki satır kırılmaları için ("…eder, / …edip / onaylarsın.")
+private val MealDescriptionMaxWidth = 280.dp
 
 
 @Composable
@@ -210,7 +221,7 @@ private fun StepPager(
         ) {
             when (page) {
                 1 -> FormStep()
-                // TODO(Tanıtım 3): 3. adımın tasarımı gelene kadar 1. adımın içeriği.
+                2 -> MealStep()
                 else -> CoachStep()
             }
         }
@@ -256,9 +267,72 @@ private fun ColumnScope.FormStep() {
     )
 }
 
+/** 3. adım: yemek tanıma. Makro hapı halkanın alt kenarına yaslanır; figür alan daralırsa küçülür. */
+@Composable
+private fun ColumnScope.MealStep() {
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        MealScanFigure(
+            salmonLabel = stringResource(R.string.intro_meal_salmon),
+            bulgurLabel = stringResource(R.string.intro_meal_bulgur),
+            rocketLabel = stringResource(R.string.intro_meal_rocket),
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .heightIn(max = MealScanFigureMaxHeight),
+        )
+        MacroPill()
+    }
+    StepText(
+        headline = stringResource(R.string.intro_meal_headline),
+        description = stringResource(R.string.intro_meal_description),
+        descriptionMaxWidth = MealDescriptionMaxWidth,
+    )
+}
+
+@Composable
+private fun MacroPill() {
+    Row(
+        modifier = Modifier
+            .height(MacroPillHeight)
+            .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
+            .padding(horizontal = MacroPillHorizontalPadding),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.intro_meal_kcal_value),
+            // Görselde rakamlar ≈ 15 dp yüksekliğinde, italik ve vurgu renginde
+            style = MaterialTheme.fiteraType.brandHeadline.copy(fontSize = 21.sp, lineHeight = 24.sp),
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Spacer(Modifier.width(5.dp))
+        Text(
+            text = stringResource(R.string.intro_meal_kcal_unit),
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.width(12.dp))
+        Box(
+            modifier = Modifier
+                .size(width = 1.dp, height = MacroDividerHeight)
+                .background(MaterialTheme.colorScheme.outline),
+        )
+        Spacer(Modifier.width(13.dp))
+        Text(
+            text = stringResource(R.string.intro_meal_macros),
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = MacroTextAlpha),
+        )
+    }
+}
+
 /** Adımın başlığı ve açıklaması; hero ile arası 1. adımla aynı. */
 @Composable
-private fun StepText(headline: String, description: String) {
+private fun StepText(headline: String, description: String, descriptionMaxWidth: Dp = DescriptionMaxWidth) {
     Spacer(Modifier.height(18.dp))
     Text(
         text = headline,
@@ -275,7 +349,7 @@ private fun StepText(headline: String, description: String) {
         textAlign = TextAlign.Center,
         modifier = Modifier
             .padding(horizontal = TextHorizontalPadding)
-            .widthIn(max = DescriptionMaxWidth),
+            .widthIn(max = descriptionMaxWidth),
     )
 }
 

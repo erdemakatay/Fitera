@@ -11,7 +11,6 @@ sealed interface IntroIntent {
 
     data object PrimaryClicked : IntroIntent
 
-    /** Kullanıcı kaydırarak bir adıma geldi (pager oturduğu sayfa). */
     data class PageChanged(val page: Int) : IntroIntent
 }
 

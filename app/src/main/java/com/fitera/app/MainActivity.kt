@@ -14,7 +14,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            // Tema şimdilik varsayılan (Onyx); tercih saklama gelince MainViewModel'den okunur.
             FiteraTheme {
                 AppNavHost()
             }

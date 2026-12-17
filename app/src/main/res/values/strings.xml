@@ -25,4 +25,13 @@
     <string name="intro_form_muscle_inner_chest">İç göğüs</string>
     <string name="intro_form_headline">HER HAREKET,\nDOĞRU FORMDA.</string>
     <string name="intro_form_description">57 hareket, hangi kası çalıştırdığını gösteren kas haritası ve adım adım form rehberiyle.</string>
+    <!-- 3. adım: yemek tanıma. Değerler tanıtım çiziminin sabit metnidir, AI çıktısı değildir (decisions.md → "Tanıtım ekranı") -->
+    <string name="intro_meal_salmon" formatted="false">Somon · %94</string>
+    <string name="intro_meal_bulgur" formatted="false">Bulgur · %88</string>
+    <string name="intro_meal_rocket" formatted="false">Roka · %61</string>
+    <string name="intro_meal_kcal_value">640</string>
+    <string name="intro_meal_kcal_unit">kcal</string>
+    <string name="intro_meal_macros">P 42 · K 49 · Y 31</string>
+    <string name="intro_meal_headline">TABAĞINI ÇEK,\nGERİSİ BİZDE.</string>
+    <string name="intro_meal_description">AI yemeği tanır, gramajı tahmin eder, kaloriyi hesaplar. Sen sadece kontrol edip onaylarsın.</string>
 </resources>
