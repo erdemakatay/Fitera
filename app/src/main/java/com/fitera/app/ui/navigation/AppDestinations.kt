@@ -17,3 +17,9 @@ data object IntroDestination
 
 @Serializable
 data object RegisterDestination
+
+@Serializable
+data object LoginDestination
+
+@Serializable
+data object ForgotPasswordDestination

@@ -2,6 +2,7 @@ package com.fitera.app.ui.auth.register
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fitera.app.ui.auth.AuthInputRules
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -12,9 +13,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
-private const val MinPasswordLength = 8
-private val EmailPattern = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
 
 @HiltViewModel
 class RegisterViewModel @Inject constructor() : ViewModel() {
@@ -38,9 +36,7 @@ class RegisterViewModel @Inject constructor() : ViewModel() {
             }
             is RegisterIntent.DocumentAccepted -> onDocumentAccepted()
             is RegisterIntent.DocumentDismissed -> reduce { it.copy(openDocument = null, hasReachedDocumentEnd = false) }
-            // TODO(Auth): Google ile giriş (Credential Manager + Supabase) backend batch'inde eklenir.
             is RegisterIntent.GoogleClicked -> Unit
-            // TODO(Auth): Kayıt ve rızaların sunucuya sürüm + zaman damgasıyla yazılması backend batch'inde eklenir.
             is RegisterIntent.SubmitClicked -> Unit
             is RegisterIntent.LoginClicked -> sendEffect(RegisterEffect.NavigateToLogin)
             is RegisterIntent.BackClicked -> sendEffect(RegisterEffect.NavigateBack)
@@ -59,7 +55,7 @@ class RegisterViewModel @Inject constructor() : ViewModel() {
         reduce { it.copy(openDocument = document, hasReachedDocumentEnd = false) }
     }
 
-    /** Onay yalnızca metin sonuna kadar kaydırıldıysa verilir (hukuki kanıt: kullanıcı metni görmüştür). */
+    
     private fun onDocumentAccepted() {
         reduce { state ->
             val document = state.openDocument
@@ -72,7 +68,6 @@ class RegisterViewModel @Inject constructor() : ViewModel() {
         }
     }
 
-    /** Her değişiklikten sonra "Kayıt ol"un aktifliği yeniden hesaplanır. */
     private fun reduce(transform: (RegisterUiState) -> RegisterUiState) {
         _uiState.update { state ->
             val next = transform(state)
@@ -87,8 +82,8 @@ class RegisterViewModel @Inject constructor() : ViewModel() {
 
 private fun RegisterUiState.isValid(): Boolean =
     name.isNotBlank() &&
-        EmailPattern.matches(email.trim()) &&
-        password.length >= MinPasswordLength &&
+        AuthInputRules.isValidEmail(email) &&
+        AuthInputRules.isValidPassword(password) &&
         isTermsAccepted &&
         isHealthConsentAccepted
 

@@ -16,9 +16,7 @@ data class RegisterUiState(
     val isPasswordVisible: Boolean = false,
     val isTermsAccepted: Boolean = false,
     val isHealthConsentAccepted: Boolean = false,
-    /** Açık olan metin sheet'i; `null` ise sheet kapalı. */
     val openDocument: LegalDocument? = null,
-    /** Açık metin sonuna kadar kaydırıldı mı? "Kabul ediyorum" yalnızca bu durumda aktif. */
     val hasReachedDocumentEnd: Boolean = false,
     val isSubmitEnabled: Boolean = false,
 )
@@ -32,10 +30,8 @@ sealed interface RegisterIntent {
 
     data object PasswordVisibilityToggled : RegisterIntent
 
-    /** Onay kutusuna dokunuldu: işaretliyse onay kalkar, değilse metin açılır. */
     data class ConsentCheckboxClicked(val document: LegalDocument) : RegisterIntent
 
-    /** Onay satırının metnine dokunuldu: metin her durumda açılır. */
     data class DocumentOpened(val document: LegalDocument) : RegisterIntent
 
     data object DocumentScrolledToEnd : RegisterIntent

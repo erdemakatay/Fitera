@@ -53,6 +53,16 @@
     <string name="register_submit">KAYIT OL</string>
     <string name="register_has_account">Hesabın var mı?</string>
     <string name="register_login">Giriş yap</string>
+    <string name="login_headline">HESABINA GİR</string>
+    <string name="login_coach_message">Giriş yap, programını ve ilerlemeni getireyim.</string>
+    <string name="login_forgot_password">Şifremi unuttum</string>
+    <string name="login_submit">GİRİŞ YAP</string>
+    <string name="login_no_account">Hesabın yok mu?</string>
+    <string name="login_register">Kayıt ol</string>
+    <string name="forgot_password_coach_message">E-postanı yaz, sıfırlama bağlantısını göndereyim.</string>
+    <string name="forgot_password_headline">ŞİFRENİ SIFIRLA</string>
+    <string name="forgot_password_submit">BAĞLANTI GÖNDER</string>
+    <string name="forgot_password_remembered">Şifreni hatırladın mı?</string>
 
     <!-- Hukuki metinler: TASLAK (decisions.md → "Kayıt ekranı"). Hukuki inceleme ve köşeli parantezli
          alanların doldurulması gerekir. Başlık ve gövde dizileri aynı uzunlukta, aynı sırada tutulur. -->

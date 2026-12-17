@@ -15,15 +15,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-// Küçük çizgi ikonlar. Projede ikon kütüphanesi yok (material-icons-core yalnızca dolaylı geliyor, göz ikonu
-// yalnızca extended pakette); ikonlar logo ve figürler gibi Canvas'ta çizilir. Koordinatlar 24 birimlik kutuya göredir.
-// Dekoratiftir: erişilebilirlik metni ikonu saran tıklanabilir öğede verilir.
+
 
 private const val GridUnits = 24f
 private val DefaultIconSize = 24.dp
 private val DefaultStrokeWidth = 1.6.dp
 
-/** Geri oku ("<"). Kayıt ekranı üst barında. */
 @Composable
 fun BackChevronIcon(color: Color, modifier: Modifier = Modifier, size: Dp = DefaultIconSize) {
     LineIcon(modifier, size) { u, stroke ->
@@ -39,7 +36,6 @@ fun BackChevronIcon(color: Color, modifier: Modifier = Modifier, size: Dp = Defa
     }
 }
 
-/** Göz ikonu; [crossed] `true` ise üstü çizili (şifre görünürken "gizle" anlamında). */
 @Composable
 fun EyeIcon(color: Color, crossed: Boolean, modifier: Modifier = Modifier, size: Dp = DefaultIconSize) {
     LineIcon(modifier, size) { u, stroke ->
@@ -63,7 +59,6 @@ fun EyeIcon(color: Color, crossed: Boolean, modifier: Modifier = Modifier, size:
     }
 }
 
-/** Onay işareti. Onay kutusunun içinde. */
 @Composable
 fun CheckMarkIcon(color: Color, modifier: Modifier = Modifier, size: Dp = DefaultIconSize, strokeWidth: Dp = 2.4.dp) {
     LineIcon(modifier, size, strokeWidth) { u, stroke ->
@@ -79,7 +74,6 @@ fun CheckMarkIcon(color: Color, modifier: Modifier = Modifier, size: Dp = Defaul
     }
 }
 
-/** Kapat ("×"). Hukuki metin sheet'inin başlığında. */
 @Composable
 fun CloseIcon(color: Color, modifier: Modifier = Modifier, size: Dp = DefaultIconSize) {
     LineIcon(modifier, size) { u, stroke ->
@@ -88,7 +82,6 @@ fun CloseIcon(color: Color, modifier: Modifier = Modifier, size: Dp = DefaultIco
     }
 }
 
-/** "Google ile devam et" butonundaki çember içinde "G" yerine çizilen işaret: çember + G kancası. */
 @Composable
 fun GoogleMarkIcon(color: Color, modifier: Modifier = Modifier, size: Dp = DefaultIconSize) {
     LineIcon(modifier, size, strokeWidth = 1.4.dp) { u, stroke ->
