@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.fitera.app.ui.auth.intro.IntroRoute
+import com.fitera.app.ui.auth.register.RegisterRoute
 import com.fitera.app.ui.auth.splash.SplashRoute
 
 /**
@@ -32,8 +33,14 @@ fun AppNavHost(
             }
             composable<IntroDestination> {
                 IntroRoute(
-                    // TODO(Navigasyon): Kayıt ekranı (ekran 05) yazılınca RegisterDestination'a gidilir.
-                    onNavigateToRegister = {},
+                    onNavigateToRegister = { navController.navigate(RegisterDestination) },
+                )
+            }
+            composable<RegisterDestination> {
+                RegisterRoute(
+                    onNavigateBack = { navController.popBackStack() },
+                    // TODO(Navigasyon): Giriş ekranı tasarımda yok (decisions.md F/3); yazılınca bağlanır.
+                    onNavigateToLogin = {},
                 )
             }
         }

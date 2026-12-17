@@ -34,4 +34,75 @@
     <string name="intro_meal_macros">P 42 · K 49 · Y 31</string>
     <string name="intro_meal_headline">TABAĞINI ÇEK,\nGERİSİ BİZDE.</string>
     <string name="intro_meal_description">AI yemeği tanır, gramajı tahmin eder, kaloriyi hesaplar. Sen sadece kontrol edip onaylarsın.</string>
+
+    <!-- Kayıt ekranı (tasarım ekran 05) -->
+    <string name="register_back">Geri</string>
+    <string name="register_headline">HESABINI OLUŞTUR</string>
+    <string name="register_description">Koçun seni tanısın; ilerlemen tüm cihazlarında güvende kalsın.</string>
+    <string name="register_google">Google ile devam et</string>
+    <string name="register_divider">VEYA E-POSTA İLE</string>
+    <string name="register_name_label">Adın</string>
+    <string name="register_email_label">E-posta</string>
+    <string name="register_email_placeholder">ornek@mail.com</string>
+    <string name="register_password_label">Şifre</string>
+    <string name="register_password_hint">En az 8 karakter</string>
+    <string name="register_password_show">Şifreyi göster</string>
+    <string name="register_password_hide">Şifreyi gizle</string>
+    <string name="register_terms_consent">Kullanım koşullarını ve KVKK aydınlatma metnini okudum.</string>
+    <string name="register_health_consent">Kilo, ölçü ve beslenme gibi sağlık verilerimin koçluk için işlenmesine açık rıza veriyorum.</string>
+    <string name="register_submit">KAYIT OL</string>
+    <string name="register_has_account">Hesabın var mı?</string>
+    <string name="register_login">Giriş yap</string>
+
+    <!-- Hukuki metinler: TASLAK (decisions.md → "Kayıt ekranı"). Hukuki inceleme ve köşeli parantezli
+         alanların doldurulması gerekir. Başlık ve gövde dizileri aynı uzunlukta, aynı sırada tutulur. -->
+    <string name="legal_accept">KABUL EDİYORUM</string>
+    <string name="legal_scroll_to_accept">Kabul etmek için metni sonuna kadar kaydır</string>
+    <string name="legal_close">Kapat</string>
+
+    <string name="legal_terms_title">Kullanım Koşulları ve KVKK Aydınlatma Metni</string>
+    <string-array name="legal_terms_headings">
+        <item>1. Kullanım koşulları — hizmetin kapsamı</item>
+        <item>2. Tıbbi tavsiye değildir</item>
+        <item>3. Hesap ve güvenlik</item>
+        <item>4. Kullanım kuralları</item>
+        <item>5. Koşullardaki değişiklikler</item>
+        <item>6. KVKK aydınlatma metni — veri sorumlusu</item>
+        <item>7. İşlenen kişisel veriler</item>
+        <item>8. İşleme amaçları</item>
+        <item>9. Toplama yöntemi ve hukuki sebepler</item>
+        <item>10. Kişisel verilerin aktarılması</item>
+        <item>11. Saklama süresi</item>
+        <item>12. Haklarınız (KVKK madde 11)</item>
+        <item>13. Başvuru</item>
+    </string-array>
+    <string-array name="legal_terms_bodies">
+        <item>Fitera; antrenman programı, hareket kütüphanesi, beslenme takibi, ilerleme takibi ve yapay zekâ destekli koçluk özellikleri sunan bir mobil uygulamadır. Uygulamayı kullanarak bu koşulları kabul etmiş olursun.</item>
+        <item>Fitera\'nın ve yapay zekâ koçunun önerileri genel bilgilendirme amaçlıdır; hekim, diyetisyen ya da antrenör muayenesi ve tavsiyesinin yerini tutmaz. Sağlık sorunun, hamileliğin, sakatlığın veya kronik bir rahatsızlığın varsa egzersiz ve beslenme programına başlamadan önce bir sağlık profesyoneline danışmalısın. Hareketleri kendi sorumluluğunda ve kendi sınırlarını gözeterek uygularsın.</item>
+        <item>Kayıt sırasında verdiğin bilgilerin doğru olmasından ve şifreni gizli tutmaktan sen sorumlusun. Hesabında yetkisiz bir kullanım fark edersen bize hemen bildirmelisin.</item>
+        <item>Uygulamayı hukuka aykırı amaçlarla kullanamaz, başkasına ait fotoğraf ya da veri yükleyemez, uygulamanın işleyişini bozacak girişimlerde bulunamazsın. Bu kurallara uyulmaması hâlinde hesabın askıya alınabilir veya kapatılabilir.</item>
+        <item>Bu koşullar ve aydınlatma metni güncellenebilir. Önemli değişikliklerde uygulama içinde bilgilendirilir, gerektiğinde onayın yeniden istenir.</item>
+        <item>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri sorumlusu [Veri sorumlusunun unvanı ve adresi] (\"Fitera\") olup kişisel verileriniz aşağıda açıklanan şekilde işlenir.</item>
+        <item>Kimlik bilgisi (adınız); iletişim bilgisi (e-posta adresiniz); hesap ve güvenlik bilgileri (şifrenizin geri döndürülemez özeti, oturum ve cihaz kayıtları); antrenman verileri (programlar, setler, tekrarlar, ağırlıklar); yapay zekâ koçuyla yazışmalarınız; yemek fotoğraflarınız ve beslenme kayıtlarınız; kilo, vücut ölçüleri ve yağ oranı gibi sağlık verileriniz. Sağlık verileri özel nitelikli kişisel veridir ve yalnızca ayrıca vereceğiniz açık rızaya dayanılarak işlenir.</item>
+        <item>Hesabınızın oluşturulması ve yönetilmesi; size özel antrenman ve beslenme önerilerinin hazırlanması; yemek fotoğraflarının tanınması ve besin değerlerinin hesaplanması; ilerlemenizin takibi; verilerinizin cihazlarınız arasında eşitlenmesi; uygulama güvenliğinin sağlanması; destek taleplerinizin yanıtlanması ve hukuki yükümlülüklerin yerine getirilmesi.</item>
+        <item>Kişisel verileriniz uygulama üzerinden elektronik ortamda, otomatik yollarla toplanır. Kimlik, iletişim, hesap ve antrenman verileri KVKK madde 5/2 (c) uyarınca sözleşmenin kurulması ve ifası, (ç) hukuki yükümlülüğün yerine getirilmesi ve (f) meşru menfaat hukuki sebeplerine; sağlık verileri ise KVKK madde 6 uyarınca açık rızanıza dayanılarak işlenir.</item>
+        <item>Kişisel verileriniz, yukarıdaki amaçlarla sınırlı olarak; barındırma, veri tabanı ve depolama hizmeti aldığımız altyapı sağlayıcılarına, yemek fotoğrafı tanıma ve koçluk yanıtları için yapay zekâ hizmet sağlayıcısına ve talep hâlinde yetkili kamu kurum ve kuruluşlarına aktarılabilir. Bu sağlayıcıların sunucuları yurt dışında bulunabilir; yurt dışına aktarım KVKK madde 9\'daki şartlara uygun olarak yapılır.</item>
+        <item>Kişisel verileriniz hesabınız açık olduğu sürece ve ilgili mevzuatta öngörülen süreler boyunca saklanır. Hesabınızı sildiğinizde verileriniz, yasal saklama yükümlülükleri saklı kalmak kaydıyla silinir, yok edilir veya anonim hâle getirilir.</item>
+        <item>Kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse buna ilişkin bilgi talep etme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, KVKK madde 7 çerçevesinde silinmesini veya yok edilmesini isteme, bu işlemlerin aktarıldığı üçüncü kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle analiz edilmesi sonucu aleyhinize bir sonucun ortaya çıkmasına itiraz etme ve kanuna aykırı işleme sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme haklarına sahipsiniz.</item>
+        <item>Haklarınıza ilişkin taleplerinizi [başvuru e-posta adresi / KEP adresi] üzerinden bize iletebilirsiniz. Talepleriniz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır.</item>
+    </string-array>
+
+    <string name="legal_health_title">Sağlık Verileri Açık Rıza Metni</string>
+    <string-array name="legal_health_headings">
+        <item>1. Hangi verilere rıza veriyorsunuz?</item>
+        <item>2. Hangi amaçla işlenir?</item>
+        <item>3. Kimlere aktarılabilir?</item>
+        <item>4. Rızanızı geri alma</item>
+    </string-array>
+    <string-array name="legal_health_bodies">
+        <item>Kilo, boy, vücut ölçüleri, yağ oranı, beslenme ve öğün kayıtları, yemek fotoğrafları ile antrenman sırasında paylaştığınız sağlık durumu bilgileri. Bu veriler KVKK madde 6 kapsamında özel nitelikli kişisel veridir.</item>
+        <item>Size özel antrenman ve beslenme önerileri hazırlanması, yapay zekâ koçunun sizi tanıyarak yanıt verebilmesi, kalori ve makro hesaplarının yapılması ve ilerlemenizin takip edilerek cihazlarınız arasında eşitlenmesi.</item>
+        <item>Yalnızca bu amaçlarla sınırlı olarak; barındırma ve depolama hizmeti aldığımız altyapı sağlayıcılarına ve yapay zekâ hizmet sağlayıcısına. Bu sağlayıcıların sunucuları yurt dışında bulunabilir; bu metni kabul ederek sağlık verilerinizin bu amaçla yurt dışına aktarılmasına da açık rıza vermiş olursunuz.</item>
+        <item>Açık rızanızı dilediğiniz zaman uygulama ayarlarından ya da [başvuru e-posta adresi] üzerinden geri alabilirsiniz. Rızanızı geri almanız, geri alma tarihinden önceki işlemlerin hukuka uygunluğunu etkilemez; geri almadan sonra sağlık verileriniz sunucuda işlenmez.</item>
+    </string-array>
 </resources>

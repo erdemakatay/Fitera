@@ -14,3 +14,6 @@ data object SplashDestination
 
 @Serializable
 data object IntroDestination
+
+@Serializable
+data object RegisterDestination
