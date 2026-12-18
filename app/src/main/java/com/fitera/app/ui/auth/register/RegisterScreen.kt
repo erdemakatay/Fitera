@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -34,6 +35,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -67,18 +69,21 @@ private const val ConsentTextAlpha = 0.85f
 fun RegisterRoute(
     onNavigateBack: () -> Unit,
     onNavigateToLogin: () -> Unit,
+    onRegistered: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RegisterViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
     val currentOnNavigateToLogin by rememberUpdatedState(onNavigateToLogin)
+    val currentOnRegistered by rememberUpdatedState(onRegistered)
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
                 is RegisterEffect.NavigateBack -> currentOnNavigateBack()
                 is RegisterEffect.NavigateToLogin -> currentOnNavigateToLogin()
+                is RegisterEffect.NavigateToLoginAfterRegistration -> currentOnRegistered()
             }
         }
     }
@@ -115,12 +120,16 @@ fun RegisterScreen(
                 text = stringResource(R.string.register_headline),
                 style = MaterialTheme.fiteraType.brandHeadline,
                 color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.register_description),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = DescriptionAlpha),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(18.dp))
             AuthGoogleButton(onClick = { onIntent(RegisterIntent.GoogleClicked) })

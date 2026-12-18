@@ -53,4 +53,7 @@ sealed interface RegisterEffect {
     data object NavigateBack : RegisterEffect
 
     data object NavigateToLogin : RegisterEffect
+
+    /** Kayıt tamamlandı: giriş ekranına geçilir, kayıt ekranı yığından çıkar. */
+    data object NavigateToLoginAfterRegistration : RegisterEffect
 }

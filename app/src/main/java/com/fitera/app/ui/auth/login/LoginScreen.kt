@@ -19,6 +19,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,8 +36,7 @@ import com.fitera.app.ui.components.AuthTextLink
 import com.fitera.app.ui.components.CoachGreeting
 import com.fitera.app.ui.theme.fiteraType
 
-// Giriş ekranı tasarımda yok; kayıt ekranının bileşenleri ve koç selamıyla kuruldu (decisions.md → "Giriş ekranı").
-// Bağlantı, alan etiketleriyle aynı 4 dp içeride biter.
+
 private val LinkEndPadding = 4.dp
 
 @Composable
@@ -99,6 +99,8 @@ fun LoginScreen(
             text = stringResource(R.string.login_headline),
             style = MaterialTheme.fiteraType.brandHeadline,
             color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(18.dp))
         AuthGoogleButton(onClick = { onIntent(LoginIntent.GoogleClicked) })
@@ -131,7 +133,6 @@ fun LoginScreen(
             },
         )
         Spacer(Modifier.height(6.dp))
-        // İpucu ve "Şifremi unuttum" aynı satırda: şifre alanına ait iki bilgi alanın hemen altında toplanır.
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,

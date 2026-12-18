@@ -42,6 +42,13 @@ fun AppNavHost(
                 RegisterRoute(
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToLogin = { navController.navigateBetweenAuthForms(LoginDestination) },
+                    // Kayıt bitti: kayıt ekranı yığından çıkar, girişten geri basınca dolu forma değil intro'ya dönülür.
+                    onRegistered = {
+                        navController.navigate(LoginDestination) {
+                            popUpTo(RegisterDestination) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
                 )
             }
             composable<LoginDestination> {
@@ -63,10 +70,7 @@ fun AppNavHost(
     }
 }
 
-/**
- * Kayıt ↔ giriş arası geçiş. Hedef yığında varsa ona geri dönülür (form durumu korunur); yoksa üstüne açılır
- * (geri, bulunulan forma döner). Her form yığında en fazla bir kez bulunur; gidip gelmek yığını büyütmez.
- */
+
 private fun <T : Any> NavHostController.navigateBetweenAuthForms(destination: T) {
     if (popBackStack(destination, inclusive = false)) return
     navigate(destination) { launchSingleTop = true }

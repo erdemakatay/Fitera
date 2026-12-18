@@ -1,6 +1,7 @@
 package com.fitera.app.ui.auth.forgotpassword
 
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,8 +27,7 @@ import com.fitera.app.ui.components.AuthSubmitButton
 import com.fitera.app.ui.components.CoachGreeting
 import com.fitera.app.ui.theme.fiteraType
 
-// Şifremi unuttum ekranı tasarımda yok; giriş ekranının iskeleti ve koç selamıyla kuruldu
-// (decisions.md → "Şifremi unuttum ekranı").
+
 
 @Composable
 fun ForgotPasswordRoute(
@@ -85,6 +86,8 @@ fun ForgotPasswordScreen(
             text = stringResource(R.string.forgot_password_headline),
             style = MaterialTheme.fiteraType.brandHeadline,
             color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(18.dp))
         AuthFormField(

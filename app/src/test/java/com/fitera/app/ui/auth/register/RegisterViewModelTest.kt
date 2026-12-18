@@ -154,6 +154,29 @@ class RegisterViewModelTest {
         assertEquals(RegisterEffect.NavigateToLogin, viewModel.effect.first())
     }
 
+    @Test
+    fun `geçerli formla kayıt ol giriş ekranına yönlendirir`() = runTest {
+        val viewModel = RegisterViewModel()
+        viewModel.fillValidForm()
+        viewModel.acceptDocument(LegalDocument.TERMS_AND_PRIVACY)
+        viewModel.acceptDocument(LegalDocument.HEALTH_CONSENT)
+
+        viewModel.onIntent(RegisterIntent.SubmitClicked)
+
+        assertEquals(RegisterEffect.NavigateToLoginAfterRegistration, viewModel.effect.first())
+    }
+
+    @Test
+    fun `geçersiz formla kayıt ol yönlendirmez`() = runTest {
+        val viewModel = RegisterViewModel()
+        viewModel.fillValidForm()
+
+        viewModel.onIntent(RegisterIntent.SubmitClicked)
+        viewModel.onIntent(RegisterIntent.BackClicked)
+
+        assertEquals(RegisterEffect.NavigateBack, viewModel.effect.first())
+    }
+
     private fun RegisterViewModel.fillValidForm() {
         onIntent(RegisterIntent.NameChanged("Ece"))
         onIntent(RegisterIntent.EmailChanged("ornek@mail.com"))
