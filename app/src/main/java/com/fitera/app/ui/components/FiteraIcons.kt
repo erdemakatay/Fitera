@@ -15,8 +15,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-
-
 private const val GridUnits = 24f
 private val DefaultIconSize = 24.dp
 private val DefaultStrokeWidth = 1.6.dp
@@ -70,6 +68,21 @@ fun CheckMarkIcon(color: Color, modifier: Modifier = Modifier, size: Dp = Defaul
             },
             color = color,
             style = stroke,
+        )
+    }
+}
+
+@Composable
+fun PlayIcon(color: Color, modifier: Modifier = Modifier, size: Dp = DefaultIconSize) {
+    LineIcon(modifier, size) { u, _ ->
+        drawPath(
+            path = Path().apply {
+                moveTo(6f * u, 3.5f * u)
+                lineTo(6f * u, 20.5f * u)
+                lineTo(20f * u, 12f * u)
+                close()
+            },
+            color = color,
         )
     }
 }

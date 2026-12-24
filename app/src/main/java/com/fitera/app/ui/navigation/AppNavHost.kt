@@ -1,7 +1,13 @@
 package com.fitera.app.ui.navigation
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -12,11 +18,14 @@ import com.fitera.app.ui.auth.intro.IntroRoute
 import com.fitera.app.ui.auth.login.LoginRoute
 import com.fitera.app.ui.auth.register.RegisterRoute
 import com.fitera.app.ui.auth.splash.SplashRoute
+import com.fitera.app.ui.components.OnboardingEnterEasing
+import com.fitera.app.ui.components.OnboardingEnterMillis
+import com.fitera.app.ui.onboarding.aboutyou.AboutYouRoute
+import com.fitera.app.ui.onboarding.goal.GoalRoute
+import com.fitera.app.ui.onboarding.limitations.LimitationsRoute
+import com.fitera.app.ui.onboarding.schedule.ScheduleRoute
+import com.fitera.app.ui.onboarding.theme.ThemeRoute
 
-/**
- * Uygulamanın kök NavHost'u. Navigasyon lambdaları yalnızca burada bağlanır;
- * Route'lar `NavController` görmez. Grafikler yalnızca ekranı yazılmış hedeflerle kurulur.
- */
 @Composable
 fun AppNavHost(
     modifier: Modifier = Modifier,
@@ -42,10 +51,9 @@ fun AppNavHost(
                 RegisterRoute(
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToLogin = { navController.navigateBetweenAuthForms(LoginDestination) },
-                    // Kayıt bitti: kayıt ekranı yığından çıkar, girişten geri basınca dolu forma değil intro'ya dönülür.
-                    onRegistered = {
-                        navController.navigate(LoginDestination) {
-                            popUpTo(RegisterDestination) { inclusive = true }
+                    onNavigateToOnboarding = {
+                        navController.navigate(OnboardingGraph) {
+                            popUpTo(AuthGraph) { inclusive = true }
                             launchSingleTop = true
                         }
                     },
@@ -67,9 +75,50 @@ fun AppNavHost(
                 )
             }
         }
+        navigation<OnboardingGraph>(
+            startDestination = AboutYouDestination,
+            enterTransition = { fadeIn(tween(OnboardingEnterMillis, easing = OnboardingEnterEasing)) },
+            exitTransition = { ExitTransition.KeepUntilTransitionsFinished },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { fadeOut(tween(OnboardingEnterMillis, easing = OnboardingEnterEasing)) },
+        ) {
+            composable<AboutYouDestination> { entry ->
+                AboutYouRoute(
+                    onNavigateToGoal = { navController.navigateFrom(entry) { navigate(GoalDestination) } },
+                )
+            }
+            composable<GoalDestination> { entry ->
+                GoalRoute(
+                    onNavigateBack = { navController.navigateFrom(entry) { popBackStack() } },
+                    onNavigateToSchedule = { navController.navigateFrom(entry) { navigate(ScheduleDestination) } },
+                )
+            }
+            composable<ScheduleDestination> { entry ->
+                ScheduleRoute(
+                    onNavigateBack = { navController.navigateFrom(entry) { popBackStack() } },
+                    onNavigateToLimitations = { navController.navigateFrom(entry) { navigate(LimitationsDestination) } },
+                )
+            }
+            composable<LimitationsDestination> { entry ->
+                LimitationsRoute(
+                    onNavigateBack = { navController.navigateFrom(entry) { popBackStack() } },
+                    onNavigateToTheme = { navController.navigateFrom(entry) { navigate(ThemeDestination) } },
+                )
+            }
+            composable<ThemeDestination> { entry ->
+                ThemeRoute(
+                    onNavigateBack = { navController.navigateFrom(entry) { popBackStack() } },
+                    // TODO(Navigasyon): ana ekran yazılınca oraya gider, ilk kurulum yığından çıkar.
+                    onNavigateToMain = {},
+                )
+            }
+        }
     }
 }
 
+private fun NavHostController.navigateFrom(entry: NavBackStackEntry, navigate: NavHostController.() -> Unit) {
+    if (currentBackStackEntry?.id == entry.id) navigate()
+}
 
 private fun <T : Any> NavHostController.navigateBetweenAuthForms(destination: T) {
     if (popBackStack(destination, inclusive = false)) return

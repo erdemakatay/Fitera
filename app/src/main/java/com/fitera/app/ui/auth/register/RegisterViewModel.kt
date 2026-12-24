@@ -37,9 +37,9 @@ class RegisterViewModel @Inject constructor() : ViewModel() {
             is RegisterIntent.DocumentAccepted -> onDocumentAccepted()
             is RegisterIntent.DocumentDismissed -> reduce { it.copy(openDocument = null, hasReachedDocumentEnd = false) }
             is RegisterIntent.GoogleClicked -> Unit
-            // TODO(Auth): gerçek kayıt backend batch'inde; şimdilik geçerli form doğrudan girişe yönlenir.
+            // TODO(Auth): gerçek kayıt backend batch'inde; şimdilik geçerli form doğrudan ilk kurulumu açar.
             is RegisterIntent.SubmitClicked -> if (_uiState.value.isSubmitEnabled) {
-                sendEffect(RegisterEffect.NavigateToLoginAfterRegistration)
+                sendEffect(RegisterEffect.NavigateToOnboarding)
             }
             is RegisterIntent.LoginClicked -> sendEffect(RegisterEffect.NavigateToLogin)
             is RegisterIntent.BackClicked -> sendEffect(RegisterEffect.NavigateBack)
@@ -58,7 +58,6 @@ class RegisterViewModel @Inject constructor() : ViewModel() {
         reduce { it.copy(openDocument = document, hasReachedDocumentEnd = false) }
     }
 
-    
     private fun onDocumentAccepted() {
         reduce { state ->
             val document = state.openDocument

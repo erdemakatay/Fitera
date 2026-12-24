@@ -2,10 +2,6 @@ package com.fitera.app.ui.navigation
 
 import kotlinx.serialization.Serializable
 
-// Tip güvenli rotalar (decisions.md → Navigasyon). Ekran composable'ı `<Screen>Route` adını
-// taşıdığı için rota nesneleri `<Screen>Destination` / `<Feature>Graph` adını alır.
-
-/** Açılış, tanıtım ve kayıt ekranlarının grafiği. */
 @Serializable
 data object AuthGraph
 
@@ -23,3 +19,21 @@ data object LoginDestination
 
 @Serializable
 data object ForgotPasswordDestination
+
+@Serializable
+data object OnboardingGraph
+
+@Serializable
+data object AboutYouDestination
+
+@Serializable
+data object GoalDestination
+
+@Serializable
+data object ScheduleDestination
+
+@Serializable
+data object LimitationsDestination
+
+@Serializable
+data object ThemeDestination

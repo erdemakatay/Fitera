@@ -53,12 +53,9 @@ import com.fitera.app.ui.components.AuthTopBar
 import com.fitera.app.ui.components.CheckMarkIcon
 import com.fitera.app.ui.theme.fiteraType
 
-// Ölçüler kullanıcının verdiği kayıt ekranı görselinden (ekran iç genişliği 346 px ≈ 393 dp, 1 px ≈ 1,136 dp).
-// Giriş ekranıyla ortak bileşenler: ui/components/AuthFormComponents.kt.
 private val CheckboxSize = 20.dp
 private val CheckboxShape = RoundedCornerShape(4.dp)
 private val ConsentTextGap = 12.dp
-// Onay satırları görseldekinden biraz aşağıda ve aralıklı (kullanıcı isteği 17.12.2026: 18 → 30 dp, 16 → 24 dp, satır 16 → 18 sp).
 private val ConsentTopGap = 30.dp
 private val ConsentRowGap = 24.dp
 private val ConsentLineHeight = 18.sp
@@ -69,21 +66,21 @@ private const val ConsentTextAlpha = 0.85f
 fun RegisterRoute(
     onNavigateBack: () -> Unit,
     onNavigateToLogin: () -> Unit,
-    onRegistered: () -> Unit,
+    onNavigateToOnboarding: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RegisterViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
     val currentOnNavigateToLogin by rememberUpdatedState(onNavigateToLogin)
-    val currentOnRegistered by rememberUpdatedState(onRegistered)
+    val currentOnNavigateToOnboarding by rememberUpdatedState(onNavigateToOnboarding)
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
                 is RegisterEffect.NavigateBack -> currentOnNavigateBack()
                 is RegisterEffect.NavigateToLogin -> currentOnNavigateToLogin()
-                is RegisterEffect.NavigateToLoginAfterRegistration -> currentOnRegistered()
+                is RegisterEffect.NavigateToOnboarding -> currentOnNavigateToOnboarding()
             }
         }
     }
@@ -212,10 +209,6 @@ fun RegisterScreen(
     }
 }
 
-/**
- * Onay satırı. Kutuya dokunmak işaretliyse onayı kaldırır, boşsa metni açar; metne dokunmak metni her
- * durumda açar. Kutu yalnızca metin sheet'indeki "Kabul ediyorum" ile işaretlenir.
- */
 @Composable
 private fun ConsentRow(
     @StringRes text: Int,

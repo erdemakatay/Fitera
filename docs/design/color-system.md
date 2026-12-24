@@ -300,7 +300,7 @@ val MaterialTheme.fitera: FiteraExtendedColors
 @Composable get() = LocalFiteraColors.current
 ```
 
-- `appTheme` değeri `MainActivity`'de, DataStore'daki tercihten okunan ve `MainViewModel`'in yayınladığı state'ten gelir. Değişince bütün ekranlar anında yeniden çizilir.
+- `appTheme` değeri, DataStore'daki tercihten okunan ve `MainViewModel`'in yayınladığı state'ten gelir; kök composable `ui/main/FiteraApp` uygular. Değişince yeni tema, dokunulan noktadan bütün ekrana yayılır (`ui/main/ThemeReveal`; bkz. `decisions.md` → "Uygulama düzeyi tema durumu").
 - Sistem çubuklarının (status/navigation bar) ikon rengi `appTheme.isDark`'a göre ayarlanır.
 - `ColorScheme` ve genişletilmiş renkler her recomposition'da yeniden üretilmesin diye `remember(appTheme)` ile sarılabilir (performans ölçümüne göre).
 

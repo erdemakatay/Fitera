@@ -1,11 +1,8 @@
 package com.fitera.app.ui.auth.register
 
-/** Kayıt ekranında onaylanması gereken metinler. Her biri tam boy sheet'te okunup kabul edilir. */
 enum class LegalDocument {
-    /** Kullanım koşulları + KVKK aydınlatma metni (tek sheet). */
     TERMS_AND_PRIVACY,
 
-    /** Sağlık verilerinin işlenmesine açık rıza metni. */
     HEALTH_CONSENT,
 }
 
@@ -54,6 +51,5 @@ sealed interface RegisterEffect {
 
     data object NavigateToLogin : RegisterEffect
 
-    /** Kayıt tamamlandı: giriş ekranına geçilir, kayıt ekranı yığından çıkar. */
-    data object NavigateToLoginAfterRegistration : RegisterEffect
+    data object NavigateToOnboarding : RegisterEffect
 }

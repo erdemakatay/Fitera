@@ -80,7 +80,7 @@ com.fitera.app/
 | Feature | Ekranlar |
 |---|---|
 | `auth` | `splash`, `intro`, `register` (giriş ekranı tasarımda yok) |
-| `onboarding` | `goal` (hedef ve seviye), `theme` (tema seçimi), diğer adımlar açık karar |
+| `onboarding` | `aboutyou` (cinsiyet, doğum yılı, boy, kilo), `goal` (hedef, seviye, çalışma yeri), `schedule` (haftalık plan), `limitations` (dikkat edilecek bölgeler), `theme` (tema seçimi) |
 | `home` | `home` |
 | `workout` | `program`, `library`, `programeditor`, `aiprogram`, `session` (aktif antrenman), `exercise` (poz/animasyon) |
 | `coach` | `chat` |
@@ -112,5 +112,6 @@ Supabase tablosu ya da Edge Function henüz migration olarak yoksa (AGENTS §2.2
 - Geçici `Fake<X>Repository` yazılır. Bellekte `MutableStateFlow` tutar, ağ davranışını `delay(...)` ile taklit eder.
 - Şema migration'ı onaylanıp uygulandığında **yalnızca** `<X>RepositoryImpl` yazılır ve `di/<X>Module.kt`'deki `@Binds` hedefi değiştirilir. ViewModel ve Contract **değişmez**.
 - **Fake release'e çıkmaz.** `@Binds` hedefi hâlâ Fake olan bir özellik release derlemesine dahil edilmez; Fake'in kalıcı yeri ViewModel testleridir.
+- **İstisna — `InMemory<X>Repository`:** Ekranın tek işi kullanıcının kendi cevabını tutmaksa (ör. `InMemoryOnboardingRepository`) ağ taklidi yapan bir Fake yerine, cevabı uygulama açıkken bellekte tutan bu sınıf bağlanır. Sahte değer üretmez, gecikme taklit etmez. Release kuralı aynıdır: kalıcı kayıt gelmeden yayına çıkılmaz (bkz. `decisions.md` → "İlk kurulum akışı").
 - **AI alanı döndüren Fake sahte değer üretmez** (AGENTS §2.2): kalori, gramaj, koç yanıtı gibi alanlar için sabit/rastgele değer değil, "değer yok" durumu (`null` / boş liste) döner; UI bunu açıkça gösterir.
 - Ekran dosyalarına `@Preview` yazılmaz (AGENTS §4.5); ekranlar emülatörde/cihazda kontrol edilir.

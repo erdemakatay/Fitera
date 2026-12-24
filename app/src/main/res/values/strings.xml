@@ -1,8 +1,7 @@
 <resources>
     <string name="app_name">Fitera</string>
+    <string name="app_locale">tr</string>
 
-    <!-- Açılış ekranı (tasarım ekran 1) -->
-    <!-- Logonun ekran okuyucu açıklaması; logo vektör çizimdir (ui/components/FiteraLogo.kt, decisions.md F/16) -->
     <string name="splash_logo" translatable="false">FİTERA</string>
     <string name="splash_tagline">Seni tanıyan yapay zekâ koçun</string>
     <string name="splash_headline">HER YERDE,\nDİLEDİĞİN AN</string>
@@ -10,22 +9,18 @@
     <string name="splash_description">Spor salonunda, evde ya da açık havada yapabileceğin egzersizler ve sana özel beslenme planıyla yapay zekâ koçun seni bekliyor.</string>
     <string name="splash_tap_to_continue">DEVAM ETMEK İÇİN DOKUN</string>
 
-    <!-- Tanıtım ekranı -->
     <string name="intro_skip">Atla</string>
     <string name="intro_start">HAYDİ BAŞLAYALIM</string>
-    <!-- 1. adım: AI koç -->
     <string name="intro_coach_user_message">30 dakikam var, evdeyim. Ne yapayım?</string>
     <string name="intro_coach_reply">Dün bacak çalıştın. Bugün evde 25 dakikalık üst vücut hazırladım, ekipman gerekmiyor.</string>
     <string name="intro_coach_headline">SENİ TANIYAN\nYAPAY ZEKÂ\nKOÇUN.</string>
     <string name="intro_coach_description">Personel trainer ya da diyetisyen olmadan; hedefine, geçmişine ve gününe göre konuşan bir koç.</string>
-    <!-- 2. adım: form rehberi ve kas haritası. "57" hareket kütüphanesi gelene kadar sabit (decisions.md → "Tanıtım ekranı") -->
     <string name="intro_form_back_straight">SIRT DÜZ</string>
     <string name="intro_form_muscle_mid_lower_chest">Orta–alt göğüs</string>
     <string name="intro_form_muscle_upper_chest">Üst göğüs</string>
     <string name="intro_form_muscle_inner_chest">İç göğüs</string>
     <string name="intro_form_headline">HER HAREKET,\nDOĞRU FORMDA.</string>
     <string name="intro_form_description">57 hareket, hangi kası çalıştırdığını gösteren kas haritası ve adım adım form rehberiyle.</string>
-    <!-- 3. adım: yemek tanıma. Değerler tanıtım çiziminin sabit metnidir, AI çıktısı değildir (decisions.md → "Tanıtım ekranı") -->
     <string name="intro_meal_salmon" formatted="false">Somon · %94</string>
     <string name="intro_meal_bulgur" formatted="false">Bulgur · %88</string>
     <string name="intro_meal_rocket" formatted="false">Roka · %61</string>
@@ -35,7 +30,6 @@
     <string name="intro_meal_headline">TABAĞINI ÇEK,\nGERİSİ BİZDE.</string>
     <string name="intro_meal_description">AI yemeği tanır, gramajı tahmin eder, kaloriyi hesaplar. Sen sadece kontrol edip onaylarsın.</string>
 
-    <!-- Kayıt ekranı (tasarım ekran 05) -->
     <string name="register_back">Geri</string>
     <string name="register_headline">HESABINI OLUŞTUR</string>
     <string name="register_description">Koçun seni tanısın; ilerlemen tüm cihazlarında güvende kalsın.</string>
@@ -64,8 +58,90 @@
     <string name="forgot_password_submit">BAĞLANTI GÖNDER</string>
     <string name="forgot_password_remembered">Şifreni hatırladın mı?</string>
 
-    <!-- Hukuki metinler: TASLAK (decisions.md → "Kayıt ekranı"). Hukuki inceleme ve köşeli parantezli
-         alanların doldurulması gerekir. Başlık ve gövde dizileri aynı uzunlukta, aynı sırada tutulur. -->
+    <string name="onboarding_step_counter" translatable="false">%1$02d / %2$02d</string>
+    <string name="onboarding_continue">Devam et</string>
+
+    <string name="about_you_sex_title">Seni tanıyalım</string>
+    <string name="about_you_sex_description">Kalori ve yağ oranı hesabın buna göre değişir.</string>
+    <string name="about_you_sex_female">Kadın</string>
+    <string name="about_you_sex_male">Erkek</string>
+    <string name="about_you_birth_year_title">Kaç doğumlusun?</string>
+    <string name="about_you_birth_year_description">Yaşın günlük kalori ihtiyacını etkiler.</string>
+    <string name="about_you_birth_year_label">Doğum yılı</string>
+    <string name="about_you_age">Bu yıl %1$d yaşına giriyorsun.</string>
+    <string name="about_you_height_title">Boyun kaç?</string>
+    <string name="about_you_height_description">Cetveli aşağı çek, figür seninle uzasın.</string>
+    <string name="about_you_height_label">Boy</string>
+    <string name="about_you_height_unit">cm</string>
+    <string name="about_you_height_spoken">%1$s santimetre</string>
+    <string name="about_you_weight_title">Kilon kaç?</string>
+    <string name="about_you_weight_description">Başlangıç noktan bu, gerisini birlikte izleriz.</string>
+    <string name="about_you_weight_label">Kilo</string>
+    <string name="about_you_weight_unit">kg</string>
+    <string name="about_you_weight_spoken">%1$s kilogram</string>
+
+    <string name="goal_title">Hedefin ne?</string>
+    <string name="goal_description">AI Koç planlarını ve önerilerini buna göre kişiselleştirir.</string>
+    <string name="goal_lose_weight">Kilo vermek</string>
+    <string name="goal_lose_weight_detail">Yağ yakımı, kalori açığı</string>
+    <string name="goal_gain_muscle">Kas kazanmak</string>
+    <string name="goal_gain_muscle_detail">Hipertrofi ve güç</string>
+    <string name="goal_conditioning">Kondisyon</string>
+    <string name="goal_conditioning_detail">Dayanıklılık ve kardiyo</string>
+    <string name="goal_stay_fit">Formda kalmak</string>
+    <string name="goal_stay_fit_detail">Dengeli ve sürdürülebilir</string>
+    <string name="goal_level_label">SEVİYE</string>
+    <string name="goal_level_beginner">Başlangıç</string>
+    <string name="goal_level_intermediate">Orta</string>
+    <string name="goal_level_advanced">İleri</string>
+    <string name="goal_place_label">NEREDE ÇALIŞIYORSUN?</string>
+    <string name="goal_place_gym">Spor salonu</string>
+    <string name="goal_place_home_dumbbells">Ev · dambıl</string>
+    <string name="goal_place_no_equipment">Ekipmansız</string>
+
+    <string name="schedule_title">Haftanı planlayalım</string>
+    <string name="schedule_description">Programını ayırabildiğin vakte göre kurarım.</string>
+    <string name="schedule_total_label">Haftada toplam</string>
+    <string name="schedule_total_hours">%1$d saat</string>
+    <string name="schedule_total_hours_minutes">%1$d sa %2$d dk</string>
+    <string name="schedule_total_minutes">%1$d dk</string>
+    <string name="schedule_days_label">HAFTADA KAÇ GÜN?</string>
+    <string name="schedule_days_name">Haftada kaç gün</string>
+    <string name="schedule_days_unit">gün</string>
+    <string name="schedule_days_spoken">%1$d gün</string>
+    <string name="schedule_minutes_label">ANTRENMAN SÜRESİ</string>
+    <string name="schedule_minutes_name">Antrenman süresi</string>
+    <string name="schedule_minutes_unit">dakika</string>
+    <string name="schedule_minutes_spoken">%1$d dakika</string>
+
+    <string name="limitations_title">Dikkat etmem gereken bir yer var mı?</string>
+    <string name="limitations_description">Dokunduğun yeri zorlayan hareketleri seçmem.</string>
+    <string name="limitations_shoulder">Omuz</string>
+    <string name="limitations_lower_back">Bel</string>
+    <string name="limitations_knee">Diz</string>
+    <string name="limitations_neck">Boyun</string>
+    <string name="limitations_elbow">Dirsek</string>
+    <string name="limitations_wrist">Bilek</string>
+    <string name="limitations_hip">Kalça</string>
+    <string name="limitations_none">Hiçbiri</string>
+    <string name="limitations_doctor_note">Ağrın sürüyorsa önce doktoruna danış.</string>
+
+    <string name="theme_title">Görünümünü seç</string>
+    <string name="theme_description">İstediğin zaman Profil\'den değiştirebilirsin.</string>
+    <string name="theme_onyx">Onyx</string>
+    <string name="theme_onyx_detail">Varsayılan · şampanya vurgu</string>
+    <string name="theme_grafit">Grafit</string>
+    <string name="theme_grafit_detail">Serin, teknik, odaklı</string>
+    <string name="theme_adacayi">Adaçayı</string>
+    <string name="theme_adacayi_detail">Sakin, doğal, dengeli</string>
+    <string name="theme_kum">Kum</string>
+    <string name="theme_kum_detail">Açık tema · gündüz</string>
+    <string name="theme_preview_label">ÖNİZLEME · BUGÜNÜN ANTRENMANI</string>
+    <string name="theme_preview_day">Gün 3 / 4</string>
+    <string name="theme_preview_workout">Üst vücut</string>
+    <string name="theme_preview_workout_detail">Güç · 45 dk</string>
+    <string name="theme_start">Bu temayla başla</string>
+
     <string name="legal_accept">KABUL EDİYORUM</string>
     <string name="legal_scroll_to_accept">Kabul etmek için metni sonuna kadar kaydır</string>
     <string name="legal_close">Kapat</string>
@@ -93,7 +169,7 @@
         <item>Uygulamayı hukuka aykırı amaçlarla kullanamaz, başkasına ait fotoğraf ya da veri yükleyemez, uygulamanın işleyişini bozacak girişimlerde bulunamazsın. Bu kurallara uyulmaması hâlinde hesabın askıya alınabilir veya kapatılabilir.</item>
         <item>Bu koşullar ve aydınlatma metni güncellenebilir. Önemli değişikliklerde uygulama içinde bilgilendirilir, gerektiğinde onayın yeniden istenir.</item>
         <item>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri sorumlusu [Veri sorumlusunun unvanı ve adresi] (\"Fitera\") olup kişisel verileriniz aşağıda açıklanan şekilde işlenir.</item>
-        <item>Kimlik bilgisi (adınız); iletişim bilgisi (e-posta adresiniz); hesap ve güvenlik bilgileri (şifrenizin geri döndürülemez özeti, oturum ve cihaz kayıtları); antrenman verileri (programlar, setler, tekrarlar, ağırlıklar); yapay zekâ koçuyla yazışmalarınız; yemek fotoğraflarınız ve beslenme kayıtlarınız; kilo, vücut ölçüleri ve yağ oranı gibi sağlık verileriniz. Sağlık verileri özel nitelikli kişisel veridir ve yalnızca ayrıca vereceğiniz açık rızaya dayanılarak işlenir.</item>
+        <item>Kimlik bilgisi (adınız); iletişim bilgisi (e-posta adresiniz); hesap ve güvenlik bilgileri (şifrenizin geri döndürülemez özeti, oturum ve cihaz kayıtları); antrenman verileri (programlar, setler, tekrarlar, ağırlıklar); yapay zekâ koçuyla yazışmalarınız; yemek fotoğraflarınız ve beslenme kayıtlarınız; cinsiyetiniz ve doğum yılınız; kilo, boy, vücut ölçüleri, yağ oranı ve egzersizde dikkat edilmesini istediğiniz vücut bölgeleri gibi sağlık verileriniz. Sağlık verileri özel nitelikli kişisel veridir ve yalnızca ayrıca vereceğiniz açık rızaya dayanılarak işlenir.</item>
         <item>Hesabınızın oluşturulması ve yönetilmesi; size özel antrenman ve beslenme önerilerinin hazırlanması; yemek fotoğraflarının tanınması ve besin değerlerinin hesaplanması; ilerlemenizin takibi; verilerinizin cihazlarınız arasında eşitlenmesi; uygulama güvenliğinin sağlanması; destek taleplerinizin yanıtlanması ve hukuki yükümlülüklerin yerine getirilmesi.</item>
         <item>Kişisel verileriniz uygulama üzerinden elektronik ortamda, otomatik yollarla toplanır. Kimlik, iletişim, hesap ve antrenman verileri KVKK madde 5/2 (c) uyarınca sözleşmenin kurulması ve ifası, (ç) hukuki yükümlülüğün yerine getirilmesi ve (f) meşru menfaat hukuki sebeplerine; sağlık verileri ise KVKK madde 6 uyarınca açık rızanıza dayanılarak işlenir.</item>
         <item>Kişisel verileriniz, yukarıdaki amaçlarla sınırlı olarak; barındırma, veri tabanı ve depolama hizmeti aldığımız altyapı sağlayıcılarına, yemek fotoğrafı tanıma ve koçluk yanıtları için yapay zekâ hizmet sağlayıcısına ve talep hâlinde yetkili kamu kurum ve kuruluşlarına aktarılabilir. Bu sağlayıcıların sunucuları yurt dışında bulunabilir; yurt dışına aktarım KVKK madde 9\'daki şartlara uygun olarak yapılır.</item>
@@ -110,7 +186,7 @@
         <item>4. Rızanızı geri alma</item>
     </string-array>
     <string-array name="legal_health_bodies">
-        <item>Kilo, boy, vücut ölçüleri, yağ oranı, beslenme ve öğün kayıtları, yemek fotoğrafları ile antrenman sırasında paylaştığınız sağlık durumu bilgileri. Bu veriler KVKK madde 6 kapsamında özel nitelikli kişisel veridir.</item>
+        <item>Kilo, boy, vücut ölçüleri, yağ oranı, beslenme ve öğün kayıtları, yemek fotoğrafları, ağrılı ya da dikkat edilmesini istediğiniz vücut bölgeleri ile antrenman sırasında paylaştığınız sağlık durumu bilgileri. Cinsiyetiniz ve doğum yılınız da sağlık hesaplarında bu verilerle birlikte kullanılır. Bu veriler KVKK madde 6 kapsamında özel nitelikli kişisel veridir.</item>
         <item>Size özel antrenman ve beslenme önerileri hazırlanması, yapay zekâ koçunun sizi tanıyarak yanıt verebilmesi, kalori ve makro hesaplarının yapılması ve ilerlemenizin takip edilerek cihazlarınız arasında eşitlenmesi.</item>
         <item>Yalnızca bu amaçlarla sınırlı olarak; barındırma ve depolama hizmeti aldığımız altyapı sağlayıcılarına ve yapay zekâ hizmet sağlayıcısına. Bu sağlayıcıların sunucuları yurt dışında bulunabilir; bu metni kabul ederek sağlık verilerinizin bu amaçla yurt dışına aktarılmasına da açık rıza vermiş olursunuz.</item>
         <item>Açık rızanızı dilediğiniz zaman uygulama ayarlarından ya da [başvuru e-posta adresi] üzerinden geri alabilirsiniz. Rızanızı geri almanız, geri alma tarihinden önceki işlemlerin hukuka uygunluğunu etkilemez; geri almadan sonra sağlık verileriniz sunucuda işlenmez.</item>

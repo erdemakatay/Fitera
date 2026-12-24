@@ -155,7 +155,7 @@ class RegisterViewModelTest {
     }
 
     @Test
-    fun `geçerli formla kayıt ol giriş ekranına yönlendirir`() = runTest {
+    fun `geçerli formla kayıt ol ilk kurulumu açar`() = runTest {
         val viewModel = RegisterViewModel()
         viewModel.fillValidForm()
         viewModel.acceptDocument(LegalDocument.TERMS_AND_PRIVACY)
@@ -163,7 +163,7 @@ class RegisterViewModelTest {
 
         viewModel.onIntent(RegisterIntent.SubmitClicked)
 
-        assertEquals(RegisterEffect.NavigateToLoginAfterRegistration, viewModel.effect.first())
+        assertEquals(RegisterEffect.NavigateToOnboarding, viewModel.effect.first())
     }
 
     @Test
