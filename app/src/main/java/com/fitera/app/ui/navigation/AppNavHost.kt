@@ -13,6 +13,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import com.fitera.app.R
 import com.fitera.app.ui.auth.forgotpassword.ForgotPasswordRoute
 import com.fitera.app.ui.auth.intro.IntroRoute
 import com.fitera.app.ui.auth.login.LoginRoute
@@ -20,11 +21,19 @@ import com.fitera.app.ui.auth.register.RegisterRoute
 import com.fitera.app.ui.auth.splash.SplashRoute
 import com.fitera.app.ui.components.OnboardingEnterEasing
 import com.fitera.app.ui.components.OnboardingEnterMillis
+import com.fitera.app.ui.components.SharingScreen
+import com.fitera.app.ui.home.home.HomeRoute
+import com.fitera.app.ui.main.MainScaffold
+import com.fitera.app.ui.main.MainTab
 import com.fitera.app.ui.onboarding.aboutyou.AboutYouRoute
 import com.fitera.app.ui.onboarding.goal.GoalRoute
 import com.fitera.app.ui.onboarding.limitations.LimitationsRoute
 import com.fitera.app.ui.onboarding.schedule.ScheduleRoute
 import com.fitera.app.ui.onboarding.theme.ThemeRoute
+
+private const val SetupExitMillis = 200
+private const val HomeEnterMillis = 460
+private const val HomeEnterDelayMillis = 160
 
 @Composable
 fun AppNavHost(
@@ -59,12 +68,20 @@ fun AppNavHost(
                     },
                 )
             }
-            composable<LoginDestination> {
+            composable<LoginDestination> { entry ->
                 LoginRoute(
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToRegister = { navController.navigateBetweenAuthForms(RegisterDestination) },
                     onNavigateToForgotPassword = {
                         navController.navigate(ForgotPasswordDestination) { launchSingleTop = true }
+                    },
+                    onNavigateToMain = {
+                        navController.navigateFrom(entry) {
+                            navigate(MainGraph) {
+                                popUpTo(AuthGraph) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
                     },
                 )
             }
@@ -105,12 +122,35 @@ fun AppNavHost(
                     onNavigateToTheme = { navController.navigateFrom(entry) { navigate(ThemeDestination) } },
                 )
             }
-            composable<ThemeDestination> { entry ->
-                ThemeRoute(
-                    onNavigateBack = { navController.navigateFrom(entry) { popBackStack() } },
-                    // TODO(Navigasyon): ana ekran yazılınca oraya gider, ilk kurulum yığından çıkar.
-                    onNavigateToMain = {},
-                )
+            composable<ThemeDestination>(exitTransition = { fadeOut(tween(SetupExitMillis)) }) { entry ->
+                SharingScreen {
+                    ThemeRoute(
+                        onNavigateBack = { navController.navigateFrom(entry) { popBackStack() } },
+                        onNavigateToMain = {
+                            navController.navigateFrom(entry) {
+                                navigate(MainGraph) {
+                                    popUpTo(OnboardingGraph) { inclusive = true }
+                                    launchSingleTop = true
+                                }
+                            }
+                        },
+                    )
+                }
+            }
+        }
+        navigation<MainGraph>(startDestination = HomeDestination) {
+            composable<HomeDestination>(
+                enterTransition = { fadeIn(tween(HomeEnterMillis, HomeEnterDelayMillis, OnboardingEnterEasing)) },
+            ) {
+                SharingScreen {
+                    MainScaffold(selectedTab = MainTab.HOME) { onComingSoon ->
+                        HomeRoute(
+                            onNavigateToProfile = { onComingSoon(R.string.main_tab_profile) },
+                            onNavigateToWorkout = { onComingSoon(R.string.main_tab_workout) },
+                            onNavigateToProgramCreation = { onComingSoon(R.string.main_program_creation) },
+                        )
+                    }
+                }
             }
         }
     }

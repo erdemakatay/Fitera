@@ -2,6 +2,7 @@ package com.fitera.app.ui.auth.register
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fitera.app.data.profile.ProfileRepository
 import com.fitera.app.ui.auth.AuthInputRules
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -15,7 +16,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class RegisterViewModel @Inject constructor() : ViewModel() {
+class RegisterViewModel @Inject constructor(
+    private val profileRepository: ProfileRepository,
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
@@ -38,9 +41,7 @@ class RegisterViewModel @Inject constructor() : ViewModel() {
             is RegisterIntent.DocumentDismissed -> reduce { it.copy(openDocument = null, hasReachedDocumentEnd = false) }
             is RegisterIntent.GoogleClicked -> Unit
             // TODO(Auth): gerçek kayıt backend batch'inde; şimdilik geçerli form doğrudan ilk kurulumu açar.
-            is RegisterIntent.SubmitClicked -> if (_uiState.value.isSubmitEnabled) {
-                sendEffect(RegisterEffect.NavigateToOnboarding)
-            }
+            is RegisterIntent.SubmitClicked -> onSubmitClicked()
             is RegisterIntent.LoginClicked -> sendEffect(RegisterEffect.NavigateToLogin)
             is RegisterIntent.BackClicked -> sendEffect(RegisterEffect.NavigateBack)
         }
@@ -67,6 +68,15 @@ class RegisterViewModel @Inject constructor() : ViewModel() {
                 state.withAccepted(document, accepted = true)
                     .copy(openDocument = null, hasReachedDocumentEnd = false)
             }
+        }
+    }
+
+    private fun onSubmitClicked() {
+        val state = _uiState.value
+        if (!state.isSubmitEnabled) return
+        viewModelScope.launch {
+            profileRepository.saveName(state.name.trim())
+            _effect.send(RegisterEffect.NavigateToOnboarding)
         }
     }
 

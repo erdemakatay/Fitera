@@ -37,3 +37,9 @@ data object LimitationsDestination
 
 @Serializable
 data object ThemeDestination
+
+@Serializable
+data object MainGraph
+
+@Serializable
+data object HomeDestination

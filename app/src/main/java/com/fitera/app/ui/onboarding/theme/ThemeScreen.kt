@@ -22,7 +22,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +48,8 @@ import com.fitera.app.ui.components.ChoiceCard
 import com.fitera.app.ui.components.OnboardingHorizontalPadding
 import com.fitera.app.ui.components.OnboardingScaffold
 import com.fitera.app.ui.components.PlayIcon
+import com.fitera.app.ui.components.SharedPart
+import com.fitera.app.ui.components.sharedPart
 import com.fitera.app.ui.theme.FiteraTheme
 
 private val ContentVerticalPadding = 20.dp
@@ -97,6 +102,11 @@ fun ThemeScreen(
     onIntent: (ThemeIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scroll = rememberScrollState()
+    val endPadding = with(LocalDensity.current) { ContentVerticalPadding.roundToPx() }
+    val isPreviewVisible by remember(scroll, endPadding) {
+        derivedStateOf { scroll.maxValue - scroll.value <= endPadding }
+    }
     OnboardingScaffold(
         step = 5,
         title = stringResource(R.string.theme_title),
@@ -110,7 +120,7 @@ fun ThemeScreen(
         Column(
             Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(horizontal = OnboardingHorizontalPadding, vertical = ContentVerticalPadding),
         ) {
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(CardGap)) {
@@ -126,7 +136,7 @@ fun ThemeScreen(
                 }
             }
             Spacer(Modifier.height(PreviewTopGap))
-            WorkoutPreview()
+            WorkoutPreview(isFullyVisible = isPreviewVisible)
         }
     }
 }
@@ -156,13 +166,14 @@ private fun ThemeSwatches(theme: AppTheme) {
 }
 
 @Composable
-private fun WorkoutPreview() {
+private fun WorkoutPreview(isFullyVisible: Boolean) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
     val isNarrow = LocalWindowInfo.current.containerDpSize.width < NarrowWidth
     Column(
         Modifier
             .fillMaxWidth()
+            .sharedPart(SharedPart.WORKOUT_CARD, isEnabled = isFullyVisible)
             .background(colors.surfaceContainer, PreviewShape)
             .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 22.dp)
             .semantics(mergeDescendants = true) {},
@@ -203,6 +214,7 @@ private fun WorkoutPreview() {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(PlayButtonSize)
+                    .sharedPart(SharedPart.WORKOUT_BUTTON, isEnabled = isFullyVisible)
                     .background(colors.inverseSurface, CircleShape),
             ) {
                 PlayIcon(color = colors.inverseOnSurface)

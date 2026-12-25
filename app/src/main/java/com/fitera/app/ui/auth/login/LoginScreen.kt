@@ -44,6 +44,7 @@ fun LoginRoute(
     onNavigateBack: () -> Unit,
     onNavigateToRegister: () -> Unit,
     onNavigateToForgotPassword: () -> Unit,
+    onNavigateToMain: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LoginViewModel = hiltViewModel(),
 ) {
@@ -51,6 +52,7 @@ fun LoginRoute(
     val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
     val currentOnNavigateToRegister by rememberUpdatedState(onNavigateToRegister)
     val currentOnNavigateToForgotPassword by rememberUpdatedState(onNavigateToForgotPassword)
+    val currentOnNavigateToMain by rememberUpdatedState(onNavigateToMain)
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
@@ -58,6 +60,7 @@ fun LoginRoute(
                 is LoginEffect.NavigateBack -> currentOnNavigateBack()
                 is LoginEffect.NavigateToRegister -> currentOnNavigateToRegister()
                 is LoginEffect.NavigateToForgotPassword -> currentOnNavigateToForgotPassword()
+                is LoginEffect.NavigateToMain -> currentOnNavigateToMain()
             }
         }
     }

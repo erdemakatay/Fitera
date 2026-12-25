@@ -31,4 +31,6 @@ sealed interface LoginEffect {
     data object NavigateToRegister : LoginEffect
 
     data object NavigateToForgotPassword : LoginEffect
+
+    data object NavigateToMain : LoginEffect
 }

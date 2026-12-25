@@ -99,4 +99,27 @@ class LoginViewModelTest {
 
         assertEquals(LoginEffect.NavigateToForgotPassword, viewModel.effect.first())
     }
+
+    @Test
+    fun `geçerli formla giriş yap ana sayfayı açar`() = runTest {
+        val viewModel = LoginViewModel()
+        viewModel.onIntent(LoginIntent.EmailChanged("ece@mail.com"))
+        viewModel.onIntent(LoginIntent.PasswordChanged("12345678"))
+
+        viewModel.onIntent(LoginIntent.SubmitClicked)
+
+        assertEquals(LoginEffect.NavigateToMain, viewModel.effect.first())
+    }
+
+    @Test
+    fun `geçersiz formla giriş yap yönlendirmez`() = runTest {
+        val viewModel = LoginViewModel()
+        viewModel.onIntent(LoginIntent.EmailChanged("ece@mail.com"))
+        viewModel.onIntent(LoginIntent.PasswordChanged("1234567"))
+
+        viewModel.onIntent(LoginIntent.SubmitClicked)
+        viewModel.onIntent(LoginIntent.BackClicked)
+
+        assertEquals(LoginEffect.NavigateBack, viewModel.effect.first())
+    }
 }

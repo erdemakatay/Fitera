@@ -59,15 +59,21 @@ val KumTextSecondary   = Color(0xFF6B6760)
 val KumTextTertiary    = Color(0xFF9D9B98)
 val KumAccent          = Color(0xFF8A6A33)
 val KumAccentContainer = Color(0xFFF1E9DA) // türetilen
+val KumActivity        = Color(0xFFC75A2E) // türetilen
+val KumActiveCoral     = Color(0xFFB5461F) // türetilen
+val KumStreakContainer = Color(0xFFFBE9E2) // türetilen
+val KumNutrition       = Color(0xFF2F8A4B) // türetilen
+val KumSleep           = Color(0xFF7350C6) // türetilen
+val KumWater           = Color(0xFF0683B0) // türetilen
 
 // ── ANLAMSAL (koyu temalarda ortak) — ölçüldü ──
-val Activity         = Color(0xFFFFA083)
+val Activity         = Color(0xFFFF8F6B)
 val ActiveCoral      = Color(0xFFFF9C7D)
 val StreakContainer  = Color(0xFF362521)
-val Nutrition        = Color(0xFF88E29E)
+val Nutrition        = Color(0xFF7BE08F)
 val Success          = Color(0xFF7FE09A)
-val Sleep            = Color(0xFFA8AFFF)
-val Water            = Color(0xFF80D8F8)
+val Sleep            = Color(0xFFA9A4FF)
+val Water            = Color(0xFF7FDAFF)
 val MacroProtein     = Color(0xFF7DB8FF)
 val MacroProteinBar  = Color(0xFF74AEFF)
 val MacroCarb        = Color(0xFFFFC27F)

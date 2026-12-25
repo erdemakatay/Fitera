@@ -2,6 +2,7 @@
 
 > Fitera'nın renk paleti için **tek doğruluk kaynağıdır**. Değerler, tasarım PDF'indeki (`Fitera-Ekranlar.pdf`, 24 ekran) görüntülerden **piksel örneklenerek** ölçüldü. Her değerin yanında kaynağı yazar:
 > - `ölçüldü (ekran N)`: Tasarımdan birebir okundu.
+> - `ölçüldü (ana sayfa görseli)`: Kullanıcının 25.12.2026'da gönderdiği ana sayfa görselinden okundu (bkz. `decisions.md` → "Ana sayfa").
 > - `türetilen`: Tasarımda karşılığı yok. Ölçülen değerlerden aynı oranla üretildi ya da Material 3 baseline'dan alındı. **Tasarım kaynağıyla (Figma vb.) doğrulanmalı** (`decisions.md` → F/13).
 
 ---
@@ -46,12 +47,14 @@ enum class AppTheme(val isDark: Boolean) { ONYX(true), GRAFIT(true), ADACAYI(tru
 | Kenarlık (kart, çip, segment seçili) | `#2A2A2E` ölçüldü (8) | `#2C2E34` türetilen | `#2A2D2E` türetilen | `#E5E2DE` ölçüldü (24) |
 | Birincil metin | `#F5F4F0` ölçüldü (8) | `#F1F4F7` ölçüldü (7) | `#F1F4EF` ölçüldü (7) | `#151413` ölçüldü (24) |
 | İkincil metin | `#8F8D88` ölçüldü (8) | `#8A8F96` türetilen | `#8C918B` türetilen | `#6B6760` ölçüldü (24) |
-| Üçüncül metin (pasif sekme) | `#7A7873` ölçüldü (8) | `#757A80` türetilen | `#777C76` türetilen | `#9D9B98` ölçüldü (24) |
+| Üçüncül metin | `#7A7873` ölçüldü (8) | `#757A80` türetilen | `#777C76` türetilen | `#9D9B98` ölçüldü (24) |
 | **Vurgu** | `#D9C49E` şampanya, ölçüldü (7, 8, 9) | `#AFC3D6` ölçüldü (7) | `#B4C9A8` ölçüldü (7) | `#8A6A33` bronz, ölçüldü (24) |
 | Birincil buton (CTA) zemini | `#F5F4F0` ölçüldü (8) | `#F1F4F7` türetilen | `#F1F4EF` türetilen | `#151413` ölçüldü (24) |
 | Birincil buton metni | `#0B0B0C` ölçüldü (8) | `#0D0F12` türetilen | `#0B0E0C` türetilen | `#F3F1EC` türetilen |
-| Koç notu kartı zemini (vurgu tonlu) | `#1D1B19` → `#26231F` degrade, ölçüldü (8) | `#1C2228` türetilen | `#1B2219` türetilen | `#F1E9DA` türetilen |
-| AI butonu (orta FAB) degrade | `#E6D6B6` → `#D7C198` ölçüldü (8) | vurgudan türetilen | vurgudan türetilen | vurgudan türetilen |
+| Koç notu kartı zemini (vurgu tonlu) | `#1D1B19` → `#26231F` degrade, ölçüldü (8) | degrade → `#1C2228` türetilen | degrade → `#1B2219` türetilen | degrade → `#F1E9DA` türetilen |
+| AI butonu (orta FAB) | Düz vurgu rengi, ölçüldü (ana sayfa görseli). PDF ekran 8'de `#E6D6B6` → `#D7C198` degradeydi | vurgu | vurgu | vurgu |
+
+> **Alt menü:** Pasif sekmenin simgesi ve etiketi **ikincil metin** rengindedir (ana sayfa görseli). PDF ekran 8'de üçüncül metin rengindeydi.
 
 > **Not:** Birincil butonlar ("Haydi başlayalım", "Devam et", "Programı kaydet") **vurgu renginde değildir**. Koyu temalarda açık krem, Kum'da koyu renktedir, yani birincil metin rengiyle aynı tondadır. Vurgu rengi seçim (radio, checkbox, seçili çip kenarı), etiket ("Koçundan not", "AI ile oluşturuldu"), ilerleme çubuğu ve AI butonunda kullanılır.
 
@@ -59,25 +62,39 @@ enum class AppTheme(val isDark: Boolean) { ONYX(true), GRAFIT(true), ADACAYI(tru
 
 | Rol | Değer | Kaynak | Kullanım |
 |---|---|---|---|
-| Aktivite | `#FFA083` | ölçüldü (8) | Aktivite kartı, adım çubuğu |
+| Aktivite | `#FF8F6B` | ölçüldü (ana sayfa görseli); PDF ekran 8'de `#FFA083` | Aktivite kartı, adım çubuğu |
 | Aktif/bugün (mercan) | `#FF9C7D` | ölçüldü (8, 9) | "Bugün" antrenman satırı, oynat butonu, seri rozeti metni |
 | Seri rozeti zemini | `#362521` | ölçüldü (8) | "12 gün seri" |
-| Beslenme / başarı | `#88E29E` (çubuk), `#7FE09A` (halka, "+320") | ölçüldü (8, 17) | Beslenme kartı, kalori halkası, yakılan kalori |
-| Uyku | `#A8AFFF` | ölçüldü (8) | Uyku kartı |
-| Su | `#80D8F8` | ölçüldü (8) | Su kartı |
+| Beslenme | `#7BE08F` | ölçüldü (ana sayfa görseli); PDF ekran 8'de `#88E29E` | Beslenme kartı |
+| Başarı | `#7FE09A` (halka, "+320") | ölçüldü (17) | Kalori halkası, yakılan kalori |
+| Uyku | `#A9A4FF` | ölçüldü (ana sayfa görseli); PDF ekran 8'de `#A8AFFF` | Uyku kartı |
+| Su | `#7FDAFF` | ölçüldü (ana sayfa görseli); PDF ekran 8'de `#80D8F8` | Su kartı |
 | Protein | `#7DB8FF` (nokta), `#74AEFF` (çubuk) | ölçüldü (17) | Makro çubuğu |
 | Karbonhidrat | `#FFC27F` (nokta), `#FFB168` (çubuk) | ölçüldü (17) | Makro çubuğu |
 | Yağ | `#FF9DB0` (nokta), `#FF7893` (çubuk) | ölçüldü (17) | Makro çubuğu |
 | Kas vurgusu | `#E6484D` (yaklaşık) | ölçüldü (10) | Kas haritası, hedef kas etiketi |
 | Hata | `#FFB4AB` / `#690005` | türetilen (M3 baseline) | Form hatası (tasarımda hata durumu yok) |
 
-> **Hata (Kum, açık tema):** `#BA1A1A` / `#FFFFFF`, türetilen (M3 baseline). Bu tablo koyu temalar içindir; Kum'un diğer anlamsal renkleri F/13'e bağlıdır.
+> **Hata (Kum, açık tema):** `#BA1A1A` / `#FFFFFF`, türetilen (M3 baseline). Bu tablo koyu temalar içindir; Kum'un değerleri §3.3'tedir.
 
-**Koç notu kartı degradesi:** `primaryContainer` degradenin **bitiş** rengidir (`OnyxAccentContainer`). Onyx'in ölçülen başlangıç rengi `OnyxAccentContainerStart` olarak `Color.kt`'de tanımlıdır ve yalnızca koç notu kartı bileşeninde kullanılır. Diğer temaların degrade başlangıcı tasarımda yok; o temalarda kart düz `primaryContainer` ile çizilir (F/13).
+**Koç notu kartı degradesi:** Sol üstte `fitera.coachNoteStart`, sağ altta `primaryContainer`. Onyx'in ikisi de ölçülen değerdir (`OnyxAccentContainerStart`, `OnyxAccentContainer`). Öteki temalarda başlangıç tasarımda yok; kart rengine %35 `primaryContainer` karıştırılarak üretilir (türetilen).
 
-**Modül kartı degradesi (ekran 8):** Modül kartları, kart renginin üzerine modül renginin düşük opaklıkta bir köşeden yayılmasıyla oluşur (aktivite kartında `#2E201C` civarı ölçüldü). Opaklık tasarımdan çıkarılamadı. Başlangıç önerisi `alpha = 0.18`, görsel olarak doğrulanmalı.
+**Modül kartı degradesi:** Modül renginin doygun hâli, kartın sağ üst köşesinden 130 × 104 dp'lik bir elipsle yayılır: köşede %17,5 opaklık, kenarda sıfır. Simge kutusunun zemini de aynı tondur. Doygun hâl için rengin en parlak kanalı sabit kalır, öteki kanalların ona uzaklığı 1,55 ile çarpılır (dört modülde de ana sayfa görseline en yakın sonucu veren değerler; fark kanal başına en çok 6).
 
-**Kum (açık tema) için:** Ana sayfa, beslenme gibi anlamsal renk içeren ekranların Kum versiyonu tasarımda **yok**. Pastel koyu tema değerleri açık zeminde yetersiz kontrast verir. Kum'un anlamsal renkleri açık karardır (`decisions.md` → F/13). Karar verilene kadar `Color.kt`'de koyu değerler geçici olarak kullanılır ve `TODO(F/13)` ile işaretlenir.
+### 3.3 Kum'un anlamsal renkleri
+
+Ana sayfa, beslenme gibi anlamsal renk içeren ekranların Kum versiyonu tasarımda **yok** ve koyu temaların pastel değerleri açık zeminde okunmaz. Bu yüzden modül ve seri renkleri aynı tonlardan, koyulaştırılarak üretildi (türetilen; ana sayfa planıyla onaylandı, 25.12.2026):
+
+| Rol | Değer | Kontrast |
+|---|---|---|
+| Aktivite | `#C75A2E` | 4,3 : 1 (beyaz kartta) |
+| Beslenme | `#2F8A4B` | 4,3 : 1 (beyaz kartta) |
+| Uyku | `#7350C6` | 5,7 : 1 (beyaz kartta) |
+| Su | `#0683B0` | 4,3 : 1 (beyaz kartta) |
+| Aktif/bugün (mercan) | `#B5461F` | 4,6 : 1 (seri rozetinde) |
+| Seri rozeti zemini | `#FBE9E2` | |
+
+Modül renkleri metinde değil, simge ve noktalarda kullanılır (gereken en az 3 : 1). Kum'un başarı, makro ve kas vurgusu renkleri hâlâ açık karardır (`decisions.md` → F/13): `Theme.kt`'de koyu değerler geçici olarak kullanılır ve `TODO(F/13)` ile işaretlidir.
 
 ---
 
@@ -166,15 +183,21 @@ val KumTextSecondary   = Color(0xFF6B6760)
 val KumTextTertiary    = Color(0xFF9D9B98)
 val KumAccent          = Color(0xFF8A6A33)
 val KumAccentContainer = Color(0xFFF1E9DA) // türetilen
+val KumActivity        = Color(0xFFC75A2E) // türetilen
+val KumActiveCoral     = Color(0xFFB5461F) // türetilen
+val KumStreakContainer = Color(0xFFFBE9E2) // türetilen
+val KumNutrition       = Color(0xFF2F8A4B) // türetilen
+val KumSleep           = Color(0xFF7350C6) // türetilen
+val KumWater           = Color(0xFF0683B0) // türetilen
 
 // ── ANLAMSAL (koyu temalarda ortak) — ölçüldü ──
-val Activity         = Color(0xFFFFA083)
+val Activity         = Color(0xFFFF8F6B)
 val ActiveCoral      = Color(0xFFFF9C7D)
 val StreakContainer  = Color(0xFF362521)
-val Nutrition        = Color(0xFF88E29E)
+val Nutrition        = Color(0xFF7BE08F)
 val Success          = Color(0xFF7FE09A)
-val Sleep            = Color(0xFFA8AFFF)
-val Water            = Color(0xFF80D8F8)
+val Sleep            = Color(0xFFA9A4FF)
+val Water            = Color(0xFF7FDAFF)
 val MacroProtein     = Color(0xFF7DB8FF)
 val MacroProteinBar  = Color(0xFF74AEFF)
 val MacroCarb        = Color(0xFFFFC27F)
@@ -206,7 +229,19 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import com.fitera.app.data.model.AppTheme
+
+private const val CoachNoteStartShare = 0.35f
+
+private data class ModulePalette(
+    val activity: Color, val activeCoral: Color, val streakContainer: Color,
+    val nutrition: Color, val sleep: Color, val water: Color,
+)
+
+private val DarkModules = ModulePalette(Activity, ActiveCoral, StreakContainer, Nutrition, Sleep, Water)
+private val KumModules =
+    ModulePalette(KumActivity, KumActiveCoral, KumStreakContainer, KumNutrition, KumSleep, KumWater)
 
 /** Bir temanın ham rolleri. ColorScheme ve genişletilmiş renkler buradan üretilir. */
 private data class Palette(
@@ -214,16 +249,20 @@ private data class Palette(
     val raised: Color, val outline: Color, val textPrimary: Color, val textSecondary: Color,
     val textTertiary: Color, val accent: Color, val accentContainer: Color,
     val fabStart: Color, val fabEnd: Color,
+    val coachNoteStart: Color = lerp(card, accentContainer, CoachNoteStartShare),
+    val modules: ModulePalette = DarkModules,
 )
 
 private val OnyxPalette = Palette(OnyxBackground, OnyxNavBar, OnyxCard, OnyxDivider, OnyxRaised, OnyxOutline,
-    OnyxTextPrimary, OnyxTextSecondary, OnyxTextTertiary, OnyxAccent, OnyxAccentContainer, OnyxFabStart, OnyxFabEnd)
+    OnyxTextPrimary, OnyxTextSecondary, OnyxTextTertiary, OnyxAccent, OnyxAccentContainer, OnyxFabStart, OnyxFabEnd,
+    coachNoteStart = OnyxAccentContainerStart)
 private val GrafitPalette = Palette(GrafitBackground, GrafitNavBar, GrafitCard, GrafitDivider, GrafitRaised, GrafitOutline,
     GrafitTextPrimary, GrafitTextSecondary, GrafitTextTertiary, GrafitAccent, GrafitAccentContainer, GrafitAccent, GrafitAccent)
 private val AdacayiPalette = Palette(AdacayiBackground, AdacayiNavBar, AdacayiCard, AdacayiDivider, AdacayiRaised, AdacayiOutline,
     AdacayiTextPrimary, AdacayiTextSecondary, AdacayiTextTertiary, AdacayiAccent, AdacayiAccentContainer, AdacayiAccent, AdacayiAccent)
 private val KumPalette = Palette(KumBackground, KumNavBar, KumCard, KumDivider, KumRaised, KumOutline,
-    KumTextPrimary, KumTextSecondary, KumTextTertiary, KumAccent, KumAccentContainer, KumAccent, KumAccent)
+    KumTextPrimary, KumTextSecondary, KumTextTertiary, KumAccent, KumAccentContainer, KumAccent, KumAccent,
+    modules = KumModules)
 
 private fun Palette.toColorScheme(dark: Boolean): ColorScheme {
     val base = if (dark) darkColorScheme() else lightColorScheme()
@@ -232,7 +271,7 @@ private fun Palette.toColorScheme(dark: Boolean): ColorScheme {
         primaryContainer = accentContainer, onPrimaryContainer = accent,
         secondary = textPrimary, onSecondary = background,
         secondaryContainer = outline, onSecondaryContainer = textPrimary,
-        tertiary = ActiveCoral, onTertiary = background,
+        tertiary = modules.activeCoral, onTertiary = background,
         background = background, onBackground = textPrimary,
         surface = background, onSurface = textPrimary,
         surfaceVariant = raised, onSurfaceVariant = textSecondary,
@@ -249,6 +288,7 @@ private fun Palette.toColorScheme(dark: Boolean): ColorScheme {
 data class FiteraExtendedColors(
     val textTertiary: Color,
     val fabGradientStart: Color, val fabGradientEnd: Color,
+    val coachNoteStart: Color,
     val activity: Color, val activeCoral: Color, val streakContainer: Color,
     val nutrition: Color, val success: Color, val sleep: Color, val water: Color,
     val macroProtein: Color, val macroProteinBar: Color,
@@ -259,9 +299,11 @@ data class FiteraExtendedColors(
 
 private fun Palette.toExtended() = FiteraExtendedColors(
     textTertiary = textTertiary, fabGradientStart = fabStart, fabGradientEnd = fabEnd,
-    // TODO(F/13): Kum için anlamsal renkler tasarımda yok; geçici olarak koyu değerler.
-    activity = Activity, activeCoral = ActiveCoral, streakContainer = StreakContainer,
-    nutrition = Nutrition, success = Success, sleep = Sleep, water = Water,
+    coachNoteStart = coachNoteStart,
+    activity = modules.activity, activeCoral = modules.activeCoral, streakContainer = modules.streakContainer,
+    nutrition = modules.nutrition, sleep = modules.sleep, water = modules.water,
+    // TODO(F/13): Kum için başarı, makro ve kas vurgusu renkleri tasarımda yok; geçici olarak koyu değerler.
+    success = Success,
     macroProtein = MacroProtein, macroProteinBar = MacroProteinBar,
     macroCarb = MacroCarb, macroCarbBar = MacroCarbBar,
     macroFat = MacroFat, macroFatBar = MacroFatBar,

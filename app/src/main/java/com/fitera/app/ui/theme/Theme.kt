@@ -10,9 +10,21 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import com.fitera.app.data.model.AppTheme
 
 // Eşleme: docs/design/color-system.md §4 ve §6.
+
+private const val CoachNoteStartShare = 0.35f
+
+private data class ModulePalette(
+    val activity: Color, val activeCoral: Color, val streakContainer: Color,
+    val nutrition: Color, val sleep: Color, val water: Color,
+)
+
+private val DarkModules = ModulePalette(Activity, ActiveCoral, StreakContainer, Nutrition, Sleep, Water)
+private val KumModules =
+    ModulePalette(KumActivity, KumActiveCoral, KumStreakContainer, KumNutrition, KumSleep, KumWater)
 
 /** Bir temanın ham rolleri. ColorScheme ve genişletilmiş renkler buradan üretilir. */
 private data class Palette(
@@ -20,16 +32,20 @@ private data class Palette(
     val raised: Color, val outline: Color, val textPrimary: Color, val textSecondary: Color,
     val textTertiary: Color, val accent: Color, val accentContainer: Color,
     val fabStart: Color, val fabEnd: Color,
+    val coachNoteStart: Color = lerp(card, accentContainer, CoachNoteStartShare),
+    val modules: ModulePalette = DarkModules,
 )
 
 private val OnyxPalette = Palette(OnyxBackground, OnyxNavBar, OnyxCard, OnyxDivider, OnyxRaised, OnyxOutline,
-    OnyxTextPrimary, OnyxTextSecondary, OnyxTextTertiary, OnyxAccent, OnyxAccentContainer, OnyxFabStart, OnyxFabEnd)
+    OnyxTextPrimary, OnyxTextSecondary, OnyxTextTertiary, OnyxAccent, OnyxAccentContainer, OnyxFabStart, OnyxFabEnd,
+    coachNoteStart = OnyxAccentContainerStart)
 private val GrafitPalette = Palette(GrafitBackground, GrafitNavBar, GrafitCard, GrafitDivider, GrafitRaised, GrafitOutline,
     GrafitTextPrimary, GrafitTextSecondary, GrafitTextTertiary, GrafitAccent, GrafitAccentContainer, GrafitAccent, GrafitAccent)
 private val AdacayiPalette = Palette(AdacayiBackground, AdacayiNavBar, AdacayiCard, AdacayiDivider, AdacayiRaised, AdacayiOutline,
     AdacayiTextPrimary, AdacayiTextSecondary, AdacayiTextTertiary, AdacayiAccent, AdacayiAccentContainer, AdacayiAccent, AdacayiAccent)
 private val KumPalette = Palette(KumBackground, KumNavBar, KumCard, KumDivider, KumRaised, KumOutline,
-    KumTextPrimary, KumTextSecondary, KumTextTertiary, KumAccent, KumAccentContainer, KumAccent, KumAccent)
+    KumTextPrimary, KumTextSecondary, KumTextTertiary, KumAccent, KumAccentContainer, KumAccent, KumAccent,
+    modules = KumModules)
 
 private fun Palette.toColorScheme(dark: Boolean): ColorScheme {
     val base = if (dark) darkColorScheme() else lightColorScheme()
@@ -38,7 +54,7 @@ private fun Palette.toColorScheme(dark: Boolean): ColorScheme {
         primaryContainer = accentContainer, onPrimaryContainer = accent,
         secondary = textPrimary, onSecondary = background,
         secondaryContainer = outline, onSecondaryContainer = textPrimary,
-        tertiary = ActiveCoral, onTertiary = background,
+        tertiary = modules.activeCoral, onTertiary = background,
         background = background, onBackground = textPrimary,
         surface = background, onSurface = textPrimary,
         surfaceVariant = raised, onSurfaceVariant = textSecondary,
@@ -55,6 +71,7 @@ private fun Palette.toColorScheme(dark: Boolean): ColorScheme {
 data class FiteraExtendedColors(
     val textTertiary: Color,
     val fabGradientStart: Color, val fabGradientEnd: Color,
+    val coachNoteStart: Color,
     val activity: Color, val activeCoral: Color, val streakContainer: Color,
     val nutrition: Color, val success: Color, val sleep: Color, val water: Color,
     val macroProtein: Color, val macroProteinBar: Color,
@@ -65,9 +82,11 @@ data class FiteraExtendedColors(
 
 private fun Palette.toExtended() = FiteraExtendedColors(
     textTertiary = textTertiary, fabGradientStart = fabStart, fabGradientEnd = fabEnd,
-    // TODO(F/13): Kum için anlamsal renkler tasarımda yok; geçici olarak koyu değerler.
-    activity = Activity, activeCoral = ActiveCoral, streakContainer = StreakContainer,
-    nutrition = Nutrition, success = Success, sleep = Sleep, water = Water,
+    coachNoteStart = coachNoteStart,
+    activity = modules.activity, activeCoral = modules.activeCoral, streakContainer = modules.streakContainer,
+    nutrition = modules.nutrition, sleep = modules.sleep, water = modules.water,
+    // TODO(F/13): Kum için başarı, makro ve kas vurgusu renkleri tasarımda yok; geçici olarak koyu değerler.
+    success = Success,
     macroProtein = MacroProtein, macroProteinBar = MacroProteinBar,
     macroCarb = MacroCarb, macroCarbBar = MacroCarbBar,
     macroFat = MacroFat, macroFatBar = MacroFatBar,

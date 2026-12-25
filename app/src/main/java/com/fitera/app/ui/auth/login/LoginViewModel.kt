@@ -32,8 +32,8 @@ class LoginViewModel @Inject constructor() : ViewModel() {
             // TODO(Auth): Google ile giriş (Credential Manager + Supabase) ve hesabı olmayan kullanıcının
             //  rıza akışı backend batch'inde eklenir.
             is LoginIntent.GoogleClicked -> Unit
-            // TODO(Auth): E-posta + şifreyle Supabase girişi backend batch'inde eklenir.
-            is LoginIntent.SubmitClicked -> Unit
+            // TODO(Auth): gerçek giriş backend batch'inde; şimdilik geçerli form doğrudan ana sayfayı açar.
+            is LoginIntent.SubmitClicked -> onSubmitClicked()
             is LoginIntent.RegisterClicked -> sendEffect(LoginEffect.NavigateToRegister)
             is LoginIntent.BackClicked -> sendEffect(LoginEffect.NavigateBack)
         }
@@ -45,6 +45,10 @@ class LoginViewModel @Inject constructor() : ViewModel() {
             val next = transform(state)
             next.copy(isSubmitEnabled = next.isValid())
         }
+    }
+
+    private fun onSubmitClicked() {
+        if (_uiState.value.isSubmitEnabled) sendEffect(LoginEffect.NavigateToMain)
     }
 
     private fun sendEffect(effect: LoginEffect) {
